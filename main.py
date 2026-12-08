@@ -114,7 +114,7 @@ elif _version_lt(_CURRENT_ASTRBOT_VERSION, _MIN_ASTRBOT_VERSION):
 
 # 插件元数据由 metadata.yaml 提供。AstrBot 3.5.19+ 会自动识别继承 Star 的插件类，
 # 已废弃的 @register 装饰器不再使用，避免宿主未来移除它时插件无法加载。
-class LivingMemoryPlugin(Star):
+class AzureMemoryPlugin(Star):
     """LivingMemory 插件主类"""
 
     def __init__(self, context: Context, config: dict[str, Any]):
@@ -122,7 +122,7 @@ class LivingMemoryPlugin(Star):
         self.context = context
 
         # 获取插件数据目录
-        data_dir = str(StarTools.get_data_dir("astrbot_plugin_livingmemory"))
+        data_dir = str(StarTools.get_data_dir("astrbot_plugin_azurememory"))
 
         # 版本变更时自动备份数据（延迟到异步初始化阶段执行，避免 __init__ 中同步 I/O 阻塞）
         self._backup_manager = BackupManager(data_dir)

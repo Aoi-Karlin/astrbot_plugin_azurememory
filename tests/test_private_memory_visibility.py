@@ -5,20 +5,20 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.base.config_validator import RecallEngineConfig
-from astrbot_plugin_livingmemory.core.event_handler_modules.memory_recall import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.base.config_validator import RecallEngineConfig
+from astrbot_plugin_azurememory.core.event_handler_modules.memory_recall import (
     MemoryRecall,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine_crud import (
+from astrbot_plugin_azurememory.core.managers.memory_engine_crud import (
     MemoryEngineCrudMixin,
 )
-from astrbot_plugin_livingmemory.core.prompts.prompt_manager import PromptManager
-from astrbot_plugin_livingmemory.core.tools.memory_memorize_tool import (
+from astrbot_plugin_azurememory.core.prompts.prompt_manager import PromptManager
+from astrbot_plugin_azurememory.core.tools.memory_memorize_tool import (
     MemoryMemorizeTool,
 )
-from astrbot_plugin_livingmemory.core.utils import format_memories_for_injection
-from astrbot_plugin_livingmemory.core.utils.memory_visibility import (
+from astrbot_plugin_azurememory.core.utils import format_memories_for_injection
+from astrbot_plugin_azurememory.core.utils.memory_visibility import (
     is_undisclosed_private,
     normalize_disclosed,
     normalize_visibility,
@@ -217,7 +217,7 @@ async def test_memorize_tool_passes_visibility_to_engine() -> None:
     )
 
     with patch(
-        "astrbot_plugin_livingmemory.core.tools.memory_memorize_tool.get_persona_id",
+        "astrbot_plugin_azurememory.core.tools.memory_memorize_tool.get_persona_id",
         new_callable=AsyncMock,
         return_value="persona_a",
     ):

@@ -15,7 +15,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import aiosqlite
 import pytest
 import pytest_asyncio
-from astrbot_plugin_livingmemory.core.page_api import (
+from astrbot_plugin_azurememory.core.page_api import (
     PAGE_API_PREFIX,
     PLUGIN_NAME,
     PluginPageApi,
@@ -170,12 +170,12 @@ def _mock_page_request(**overrides):
 @contextmanager
 def _patch_page_request(req: MagicMock):
     """Temporarily replace ``page_api.request`` with *req*."""
-    import astrbot_plugin_livingmemory.core.page_api as mod
-    import astrbot_plugin_livingmemory.core.page_api_modules.graph_handler as graph_mod
-    import astrbot_plugin_livingmemory.core.page_api_modules.memory_handler as memory_mod
-    import astrbot_plugin_livingmemory.core.page_api_modules.memory_handler_io as memory_io_mod
-    import astrbot_plugin_livingmemory.core.page_api_modules.memory_handler_update as memory_upd_mod
-    import astrbot_plugin_livingmemory.core.page_api_modules.recall_handler as recall_mod
+    import astrbot_plugin_azurememory.core.page_api as mod
+    import astrbot_plugin_azurememory.core.page_api_modules.graph_handler as graph_mod
+    import astrbot_plugin_azurememory.core.page_api_modules.memory_handler as memory_mod
+    import astrbot_plugin_azurememory.core.page_api_modules.memory_handler_io as memory_io_mod
+    import astrbot_plugin_azurememory.core.page_api_modules.memory_handler_update as memory_upd_mod
+    import astrbot_plugin_azurememory.core.page_api_modules.recall_handler as recall_mod
 
     # Patch all modules that use request
     modules = [mod, memory_mod, memory_io_mod, memory_upd_mod, recall_mod, graph_mod]
@@ -211,28 +211,28 @@ def _qp(req=None, **kw):
 
 class TestResponseHelpers:
     def test_ok_returns_status_format(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         result = utils.ok({"items": [1, 2]})
         assert result == {"status": "ok", "data": {"items": [1, 2]}}
 
     def test_ok_defaults_to_none_data(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         result = utils.ok()
         assert result == {"status": "ok", "data": None}
 
     def test_error_returns_status_format(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         result = utils.error("something went wrong")
         assert result == {"status": "error", "message": "something went wrong"}
 
     def test_error_converts_non_string(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         result = utils.error(ValueError("boom"))
@@ -242,7 +242,7 @@ class TestResponseHelpers:
 
 class TestNumberHelpers:
     def test_importance_to_display_handles_non_numeric_values(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         assert utils.importance_to_display("default") == 5.0
@@ -262,7 +262,7 @@ class TestOptionalText:
         ],
     )
     def test_optional_filter_values(self, raw, expected):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         assert utils.optional_text(raw) == expected
@@ -282,7 +282,7 @@ class TestNormalizeMetadata:
         ],
     )
     def test_normalize_metadata(self, raw, expected):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         assert utils.normalize_metadata(raw) == expected
@@ -290,14 +290,14 @@ class TestNormalizeMetadata:
 
 class TestTokenizeGraphQuery:
     def test_empty_query(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         assert utils.tokenize_graph_query("") == []
         assert utils.tokenize_graph_query("   ") == []
 
     def test_english_query(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         tokens = utils.tokenize_graph_query("machine learning")
@@ -305,21 +305,21 @@ class TestTokenizeGraphQuery:
         assert "learning" in tokens
 
     def test_chinese_query(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         tokens = utils.tokenize_graph_query("人工智能发展")
         assert len(tokens) >= 1
 
     def test_short_tokens_filtered(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         tokens = utils.tokenize_graph_query("a b c d")
         assert all(len(t) >= 2 for t in tokens)
 
     def test_caps_returns_at_most_12(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         tokens = utils.tokenize_graph_query(
@@ -328,7 +328,7 @@ class TestTokenizeGraphQuery:
         assert len(tokens) <= 12
 
     def test_mixed_chinese_english(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         tokens = utils.tokenize_graph_query("AI and 机器学习")
@@ -337,7 +337,7 @@ class TestTokenizeGraphQuery:
 
 class TestBuildGraphViewPayload:
     def test_basic_structure(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         snapshot = {"nodes": [], "edges": [], "entries": [], "memories": []}
@@ -356,7 +356,7 @@ class TestBuildGraphViewPayload:
         assert "retrieval" in result
 
     def test_nodes_get_highlighted(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         snapshot = {
@@ -379,7 +379,7 @@ class TestBuildGraphViewPayload:
         assert result["snapshot"]["nodes"][0]["highlighted"] is True
 
     def test_top_nodes_sorted_by_weight(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         snapshot = {
@@ -403,7 +403,7 @@ class TestBuildGraphViewPayload:
         assert top[0]["id"] == 2  # higher weight first
 
     def test_node_type_breakdown(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         snapshot = {
@@ -429,7 +429,7 @@ class TestBuildGraphViewPayload:
         assert breakdown.get("person") == 1
 
     def test_non_numeric_weights_and_importance_do_not_break_sorting(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         snapshot = {
@@ -460,7 +460,7 @@ class TestBuildGraphViewPayload:
 
 class TestGetGraphStore:
     def test_returns_graph_store_attribute(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         engine = FakeMemoryEngine()
@@ -468,7 +468,7 @@ class TestGetGraphStore:
         assert utils.get_graph_store(engine) is engine.graph_store
 
     def test_returns_none_when_no_graph_store(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules import PageApiUtils
 
         utils = PageApiUtils()
         engine = FakeMemoryEngine()
@@ -1257,7 +1257,7 @@ class TestListBackups:
     @pytest.mark.asyncio
     async def test_with_backup_dir(self, api):
         with patch(
-            "astrbot_plugin_livingmemory.core.managers.backup_manager.BackupManager.list_backups",
+            "astrbot_plugin_azurememory.core.managers.backup_manager.BackupManager.list_backups",
             return_value=[],
         ):
             result = await api.list_backups()
@@ -1501,7 +1501,7 @@ async def test_export_memories_returns_native_json_content(real_api):
 async def test_export_all_limits_entries_and_reports_truncation(real_api, monkeypatch):
     """超过导出上限时截断并如实报告可用总数。"""
     io_module = importlib.import_module(
-        "astrbot_plugin_livingmemory.core.page_api_modules.memory_handler_io"
+        "astrbot_plugin_azurememory.core.page_api_modules.memory_handler_io"
     )
     monkeypatch.setattr(io_module, "MAX_EXPORT_ENTRIES", 2)
     api, engine = real_api
@@ -1757,10 +1757,10 @@ async def test_import_failure_does_not_stop_later_entries():
 class TestConsolidationHandler:
     @pytest.mark.asyncio
     async def test_run_delegates_to_manager(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules.consolidation_handler import (
+        from astrbot_plugin_azurememory.core.page_api_modules.consolidation_handler import (
             ConsolidationHandler,
         )
-        from astrbot_plugin_livingmemory.core.page_api_modules.utils import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules.utils import PageApiUtils
 
         handler = ConsolidationHandler(PageApiUtils())
 
@@ -1784,10 +1784,10 @@ class TestConsolidationHandler:
 
     @pytest.mark.asyncio
     async def test_run_returns_error_when_manager_none(self):
-        from astrbot_plugin_livingmemory.core.page_api_modules.consolidation_handler import (
+        from astrbot_plugin_azurememory.core.page_api_modules.consolidation_handler import (
             ConsolidationHandler,
         )
-        from astrbot_plugin_livingmemory.core.page_api_modules.utils import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules.utils import PageApiUtils
 
         handler = ConsolidationHandler(PageApiUtils())
         result = await handler.run(None)
@@ -1795,11 +1795,11 @@ class TestConsolidationHandler:
 
     @pytest.mark.asyncio
     async def test_get_status_returns_counts(self, tmp_path):
-        from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-        from astrbot_plugin_livingmemory.core.page_api_modules.consolidation_handler import (
+        from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+        from astrbot_plugin_azurememory.core.page_api_modules.consolidation_handler import (
             ConsolidationHandler,
         )
-        from astrbot_plugin_livingmemory.core.page_api_modules.utils import PageApiUtils
+        from astrbot_plugin_azurememory.core.page_api_modules.utils import PageApiUtils
 
         from tests.real_engine_support import close_engine, make_engine
 

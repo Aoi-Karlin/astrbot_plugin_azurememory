@@ -1,0 +1,279 @@
+/* Cognitive layer page: raw evidence tags + relation edges + beliefs. */
+
+.cog-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .cog-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.cog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.cog-memory {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cog-memory:hover { background: var(--bg-hover); }
+.cog-memory.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.cog-memory-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--font-xs);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+
+.cog-memory-text {
+  font-size: var(--font-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cog-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.cog-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.cog-chip.accent { background: var(--accent-light, var(--bg-active)); color: var(--accent); }
+.cog-chip.warn { background: #ff950024; color: #a05e00; }
+
+.cog-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 200px;
+}
+
+.cog-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cog-section-title small {
+  font-weight: 400;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+
+.cog-kv {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 6px 12px;
+  font-size: var(--font-sm);
+}
+
+.cog-kv .k { color: var(--text-tertiary); }
+.cog-kv .v { color: var(--text-secondary); word-break: break-word; }
+
+.cog-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--font-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  background: var(--bg-tint);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.cog-atoms { display: flex; flex-direction: column; gap: 6px; }
+
+.cog-atom {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: var(--font-sm);
+  padding: 6px 10px;
+  border-radius: var(--r-xs);
+  background: var(--bg-tint);
+}
+
+.cog-atom b {
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 86px;
+}
+
+.cog-relations { display: flex; flex-direction: column; gap: 8px; }
+
+.cog-relation {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 92px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--r-xs);
+  background: var(--bg-tint);
+}
+
+.cog-rel-type {
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  text-align: center;
+  color: #fff;
+}
+
+.cog-rel-REFINES, .cog-rel-SUPPORTS { background: #34a853; }
+.cog-rel-DUPLICATES { background: #7f8c8d; }
+.cog-rel-TEMPORAL_VARIANT { background: #007aff; }
+.cog-rel-EXCEPTION { background: #ff9500; }
+.cog-rel-CONTRADICTS { background: #ff3b30; }
+.cog-rel-SUPERSEDES { background: #8e44ad; }
+.cog-rel-UNRELATED { background: #a0a4ab; }
+
+.cog-rel-body { min-width: 0; }
+.cog-rel-summary {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cog-rel-meta {
+  font-size: var(--font-xs);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+
+.cog-rel-side {
+  font-size: var(--font-xs);
+  color: var(--text-tertiary);
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.cog-belief {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-tint);
+  border-left: 3px solid var(--accent);
+}
+
+.cog-belief.weak { border-left-color: #ff9500; }
+.cog-belief-text { font-size: var(--font-sm); color: var(--text-primary); }
+
+.cog-belief-bar {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--bg-input);
+  overflow: hidden;
+}
+
+.cog-belief-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.cog-belief-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--font-xs);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+
+.cog-empty {
+  color: var(--text-tertiary);
+  font-size: var(--font-sm);
+  padding: 14px;
+  text-align: center;
+}
+
+.cog-overview-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.cog-note {
+  font-size: var(--font-xs);
+  color: var(--text-tertiary);
+  line-height: 1.6;
+}
+
+
+.cog-filter {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cog-filter:hover { border-color: var(--border-normal); }
+
+.cog-filter.active {
+  background: var(--accent-light, var(--bg-active));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cog-filter-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.cog-load-more {
+  width: 100%;
+  margin-top: 8px;
+}

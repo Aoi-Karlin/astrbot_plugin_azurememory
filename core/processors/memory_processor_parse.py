@@ -93,6 +93,26 @@ def try_fix_json(text: str) -> str:
     return "".join(result)
 
 
+def _extract_first_json_object(text: str) -> dict[str, Any] | None:
+    """Return the first complete JSON object embedded in a model response.
+
+    Models sometimes append prose or a second JSON object after the summary.
+    ``json.loads`` rejects that ("Extra data"); scanning with ``raw_decode``
+    lets the valid first object through without guessing at a greedy regex.
+    """
+    decoder = json.JSONDecoder()
+    for index, char in enumerate(text):
+        if char != "{":
+            continue
+        try:
+            value, _end = decoder.raw_decode(text[index:])
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if isinstance(value, dict):
+            return value
+    return None
+
+
 def parse_llm_response(response_text: str, is_group_chat: bool) -> dict[str, Any]:
     """
     解析 LLM 响应,提取JSON数据
@@ -135,6 +155,11 @@ def parse_llm_response(response_text: str, is_group_chat: bool) -> dict[str, Any
         logger.debug(
             f"[MemoryProcessor] 解析失败的内容（前200字符）: {response_text[:200]}"
         )
+
+        embedded = _extract_first_json_object(response_text)
+        if embedded is not None:
+            logger.info("[MemoryProcessor] 从额外文本中提取 JSON 成功")
+            return normalize_parsed_data(embedded, is_group_chat)
 
         # 尝试修复 JSON 后再解析
         logger.info("[MemoryProcessor] 尝试修复 JSON 后重新解析")

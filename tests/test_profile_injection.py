@@ -11,7 +11,7 @@ import pytest
 import pytest_asyncio
 
 from astrbot.core.message.components import Plain
-from astrbot_plugin_livingmemory.core.utils import (
+from astrbot_plugin_azurememory.core.utils import (
     attach_profile_to_memory_injection,
     format_profile_block_for_injection,
     format_profile_for_injection,
@@ -157,7 +157,7 @@ async def test_profile_only_injection_is_still_cleanable(profile_bundle):
 
     injected = _injected(req)
     assert "小林" in injected
-    from astrbot_plugin_livingmemory.core.base.constants import (
+    from astrbot_plugin_azurememory.core.base.constants import (
         MEMORY_INJECTION_HEADER,
     )
 

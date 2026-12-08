@@ -6,11 +6,11 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from astrbot_plugin_livingmemory.core.page_api import PluginPageApi
-from astrbot_plugin_livingmemory.core.page_api_modules.external_handler import (
+from astrbot_plugin_azurememory.core.page_api import PluginPageApi
+from astrbot_plugin_azurememory.core.page_api_modules.external_handler import (
     ExternalHandler,
 )
-from astrbot_plugin_livingmemory.core.page_api_modules.utils import PageApiUtils
+from astrbot_plugin_azurememory.core.page_api_modules.utils import PageApiUtils
 
 from .external_api_support import issue_key, make_service
 
@@ -30,7 +30,7 @@ async def test_revoke_key_post_alias_revokes_key(tmp_path):
     request = MagicMock()
     request.get_json = AsyncMock(return_value={"id": record.id})
     with patch(
-        "astrbot_plugin_livingmemory.core.page_api_modules.external_handler.request",
+        "astrbot_plugin_azurememory.core.page_api_modules.external_handler.request",
         request,
     ):
         payload = await handler.revoke_key_post({"memory_engine": engine})
@@ -45,7 +45,7 @@ async def test_revoke_key_post_alias_requires_id(tmp_path):
     request = MagicMock()
     request.get_json = AsyncMock(return_value={})
     with patch(
-        "astrbot_plugin_livingmemory.core.page_api_modules.external_handler.request",
+        "astrbot_plugin_azurememory.core.page_api_modules.external_handler.request",
         request,
     ):
         payload = await handler.revoke_key_post({"memory_engine": engine})

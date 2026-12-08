@@ -8,11 +8,11 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.memory_scope import (
+from astrbot_plugin_azurememory.core.memory_scope import (
     is_event_memory_allowed,
     is_group_blacklisted,
 )
-from astrbot_plugin_livingmemory.core.page_api_modules.settings_handler import (
+from astrbot_plugin_azurememory.core.page_api_modules.settings_handler import (
     SettingsHandler,
 )
 

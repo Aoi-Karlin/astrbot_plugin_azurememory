@@ -5,8 +5,8 @@ from pathlib import Path
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.page_api import PluginPageApi
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.page_api import PluginPageApi
 
 from .test_memory_engine import _FakeFaissDB
 from .test_page_api import FakePlugin, _mock_page_request
@@ -72,7 +72,7 @@ async def _make_profile_api(
 
 @contextmanager
 def _patch_profile_request(req):
-    import astrbot_plugin_livingmemory.core.page_api_modules.profile_handler as mod
+    import astrbot_plugin_azurememory.core.page_api_modules.profile_handler as mod
 
     old = mod.request
     mod.request = req
@@ -302,7 +302,7 @@ async def test_profile_api_not_ready_quick_fail(tmp_path: Path):
 
 def test_profile_routes_register_post_aliases():
     """宿主 bridge 只支持 apiGet/apiPost：update/delete 必须同时接受 POST。"""
-    from astrbot_plugin_livingmemory.core.page_api import PAGE_API_PREFIX
+    from astrbot_plugin_azurememory.core.page_api import PAGE_API_PREFIX
 
     plugin = FakePlugin()
     api = PluginPageApi(plugin)

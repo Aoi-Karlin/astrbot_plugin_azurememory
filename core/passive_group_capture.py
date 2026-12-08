@@ -1,4 +1,4 @@
-"""Passive group capture helpers for LivingMemory."""
+"""Passive group capture helpers for Azure Memory."""
 
 import weakref
 from typing import Any
@@ -11,7 +11,7 @@ from astrbot.api.platform import MessageType
 from .astrbot_compat import get_session_config
 from .memory_scope import is_event_memory_allowed
 
-SESSION_PLUGIN_NAMES = ("LivingMemory", "astrbot_plugin_livingmemory")
+SESSION_PLUGIN_NAMES = ("Azure Memory", "astrbot_plugin_azurememory")
 _ACTIVE_PLUGIN_REF: weakref.ReferenceType | None = None
 
 
@@ -194,7 +194,7 @@ class PassiveGroupCaptureFilter(CustomFilter):
             if event.get_message_type() != MessageType.GROUP_MESSAGE:
                 return False
         except Exception as exc:
-            logger.debug(f"LivingMemory 被动群消息捕获类型检查失败: {exc}")
+            logger.debug(f"Azure Memory 被动群消息捕获类型检查失败: {exc}")
             return False
 
         if not self._passes_global_whitelist(event, cfg):

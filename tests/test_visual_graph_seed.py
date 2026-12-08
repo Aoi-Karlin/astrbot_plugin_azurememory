@@ -2,9 +2,9 @@
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.models.graph_models import GraphEntry, GraphNode
-from astrbot_plugin_livingmemory.scripts.seed_visual_graph import seed_visual_graph
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+from astrbot_plugin_azurememory.core.models.graph_models import GraphEntry, GraphNode
+from astrbot_plugin_azurememory.scripts.seed_visual_graph import seed_visual_graph
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
 from astrbot.core.db.vec_db.faiss_impl.document_storage import DocumentStorage
 

@@ -17,6 +17,7 @@ from quart import request
 from .memory_scope import adapter_access
 from .page_api_modules import (
     BackupHandler,
+    CognitionHandler,
     ConsolidationHandler,
     DiagnosticsHandler,
     ExternalHandler,
@@ -31,12 +32,12 @@ from .page_api_modules import (
     TraceHandler,
 )
 
-PLUGIN_NAME = "astrbot_plugin_livingmemory"
+PLUGIN_NAME = "astrbot_plugin_azurememory"
 PAGE_API_PREFIX = f"/{PLUGIN_NAME}/page"
 
 
 class PluginPageApi:
-    """LivingMemory 官方插件页面 API（Facade）。"""
+    """Azure Memory 官方插件页面 API（Facade）。"""
 
     def __init__(self, plugin) -> None:
         self.plugin = plugin
@@ -56,6 +57,7 @@ class PluginPageApi:
         self.settings_handler = SettingsHandler(self.utils, plugin)
         self.external_handler = ExternalHandler(self.utils, plugin)
         self.diagnostics_handler = DiagnosticsHandler(self.utils)
+        self.cognition_handler = CognitionHandler(self.utils)
 
         # BackupHandler 需要 data_dir，延迟初始化
         self._backup_handler = None
@@ -76,144 +78,162 @@ class PluginPageApi:
             "readiness",
             "get_readiness",
             ["GET"],
-            "LivingMemory Page initialization readiness",
+            "Azure Memory Page initialization readiness",
         ),
-        ("stats", "get_stats", ["GET"], "LivingMemory Page stats"),
-        ("usage", "get_usage", ["GET"], "LivingMemory Page LLM usage"),
-        ("channels", "list_channels", ["GET"], "LivingMemory Page channel memories"),
+        ("stats", "get_stats", ["GET"], "Azure Memory Page stats"),
+        ("usage", "get_usage", ["GET"], "Azure Memory Page LLM usage"),
+        ("channels", "list_channels", ["GET"], "Azure Memory Page channel memories"),
         (
             "adapters/assign",
             "settings_handler.assign_adapter",
             ["POST"],
             "Assign adapter ownership to legacy memories",
         ),
-        ("memories", "list_memories", ["GET"], "LivingMemory Page memories"),
+        ("memories", "list_memories", ["GET"], "Azure Memory Page memories"),
         (
             "memories/detail",
             "get_memory_detail",
             ["GET"],
-            "LivingMemory Page memory detail",
+            "Azure Memory Page memory detail",
+        ),
+        (
+            "cognition/memory",
+            "get_memory_cognition",
+            ["GET"],
+            "Azure Memory Page memory tags, relation edges and beliefs",
+        ),
+        (
+            "cognition/relations",
+            "list_recent_relations",
+            ["GET"],
+            "Azure Memory Page recent relation edges",
+        ),
+        (
+            "cognition/memories",
+            "list_memories_by_relation",
+            ["GET"],
+            "Azure Memory Page memories filtered by relation type",
         ),
         (
             "memories/update",
             "update_memory",
             ["POST"],
-            "LivingMemory Page update memory",
+            "Azure Memory Page update memory",
         ),
         (
             "memories/resummarize",
             "resummarize_memory",
             ["POST"],
-            "LivingMemory Page resummarize memory source",
+            "Azure Memory Page resummarize memory source",
         ),
         (
             "memories/export",
             "export_memories",
             ["POST"],
-            "LivingMemory Page export memories",
+            "Azure Memory Page export memories",
         ),
         (
             "memories/import",
             "import_memories",
             ["POST"],
-            "LivingMemory Page import memories",
+            "Azure Memory Page import memories",
         ),
         (
             "memories/batch-delete",
             "batch_delete_memories",
             ["POST"],
-            "LivingMemory Page batch delete memories",
+            "Azure Memory Page batch delete memories",
         ),
         (
             "memories/batch-update",
             "batch_update_memories",
             ["POST"],
-            "LivingMemory Page batch update memories",
+            "Azure Memory Page batch update memories",
         ),
-        ("recall/test", "test_recall", ["POST"], "LivingMemory Page recall test"),
-        ("traces", "list_traces", ["GET"], "LivingMemory Page recall traces"),
+        ("recall/test", "test_recall", ["POST"], "Azure Memory Page recall test"),
+        ("traces", "list_traces", ["GET"], "Azure Memory Page recall traces"),
         (
             "traces/stats",
             "get_trace_stats",
             ["GET"],
-            "LivingMemory Page recall trace statistics",
+            "Azure Memory Page recall trace statistics",
         ),
         (
             "traces/<trace_id>",
             "get_trace",
             ["GET"],
-            "LivingMemory Page recall trace detail",
+            "Azure Memory Page recall trace detail",
         ),
         (
             "memories/<memory_id>/lineage",
             "get_memory_lineage",
             ["GET"],
-            "LivingMemory Page memory lineage",
+            "Azure Memory Page memory lineage",
         ),
         (
             "graph/overview",
             "get_graph_overview",
             ["GET"],
-            "LivingMemory Page graph overview",
+            "Azure Memory Page graph overview",
         ),
-        ("graph/query", "query_graph", ["POST"], "LivingMemory Page graph query"),
-        ("backups", "list_backups", ["GET"], "LivingMemory Page backup list"),
-        ("prompts", "list_prompts", ["GET"], "LivingMemory Page prompt list"),
+        ("graph/query", "query_graph", ["POST"], "Azure Memory Page graph query"),
+        ("backups", "list_backups", ["GET"], "Azure Memory Page backup list"),
+        ("prompts", "list_prompts", ["GET"], "Azure Memory Page prompt list"),
         (
             "prompts/detail",
             "get_prompt_detail",
             ["GET"],
-            "LivingMemory Page prompt detail",
+            "Azure Memory Page prompt detail",
         ),
         (
             "prompts/update",
             "update_prompt",
             ["POST"],
-            "LivingMemory Page update prompt",
+            "Azure Memory Page update prompt",
         ),
         (
             "prompts/reset",
             "reset_prompt",
             ["POST"],
-            "LivingMemory Page reset prompt",
+            "Azure Memory Page reset prompt",
         ),
         (
             "prompts/default",
             "get_prompt_default",
             ["GET"],
-            "LivingMemory Page get prompt default content",
+            "Azure Memory Page get prompt default content",
         ),
-        ("config", "get_settings_config", ["GET"], "LivingMemory Page advanced config"),
+        ("config", "get_settings_config", ["GET"], "Azure Memory Page advanced config"),
         (
             "config/update",
             "update_settings_config",
             ["POST"],
-            "LivingMemory Page update advanced config",
+            "Azure Memory Page update advanced config",
         ),
         (
             "consolidation/status",
             "get_consolidation_status",
             ["GET"],
-            "LivingMemory Page consolidation status",
+            "Azure Memory Page consolidation status",
         ),
         (
             "consolidation/run",
             "run_consolidation",
             ["POST"],
-            "LivingMemory Page run consolidation",
+            "Azure Memory Page run consolidation",
         ),
-        ("profiles", "list_profiles", ["GET"], "LivingMemory Page profiles"),
+        ("profiles", "list_profiles", ["GET"], "Azure Memory Page profiles"),
         (
             "profiles/detail",
             "get_profile_detail",
             ["GET"],
-            "LivingMemory Page profile detail",
+            "Azure Memory Page profile detail",
         ),
         (
             "profiles/history",
             "list_profile_history",
             ["GET"],
-            "LivingMemory Page profile history",
+            "Azure Memory Page profile history",
         ),
         (
             # PUT 保持 REST 语义；POST 是宿主 Page API bridge 唯一支持的方法
@@ -221,97 +241,97 @@ class PluginPageApi:
             "profiles/update",
             "update_profile",
             ["PUT", "POST"],
-            "LivingMemory Page update profile",
+            "Azure Memory Page update profile",
         ),
         (
             "profiles/delete",
             "delete_profile",
             ["DELETE", "POST"],
-            "LivingMemory Page delete profile",
+            "Azure Memory Page delete profile",
         ),
         (
             "profiles/pending",
             "list_profile_pending",
             ["GET"],
-            "LivingMemory Page profile pending candidates",
+            "Azure Memory Page profile pending candidates",
         ),
         (
             "profiles/pending/resolve",
             "resolve_profile_pending",
             ["POST"],
-            "LivingMemory Page resolve profile pending candidate",
+            "Azure Memory Page resolve profile pending candidate",
         ),
         (
             "external/status",
             "external_status",
             ["GET"],
-            "LivingMemory external API status",
+            "Azure Memory external API status",
         ),
         (
             "external/keys",
             "external_list_keys",
             ["GET"],
-            "LivingMemory external API key list",
+            "Azure Memory external API key list",
         ),
         (
             "external/keys",
             "external_create_key",
             ["POST"],
-            "LivingMemory external API key create (token returned once)",
+            "Azure Memory external API key create (token returned once)",
         ),
         (
             "external/keys/<key_id>",
             "external_revoke_key",
             ["DELETE"],
-            "LivingMemory external API key revoke",
+            "Azure Memory external API key revoke",
         ),
         (
             "external/audit",
             "external_list_audit",
             ["GET"],
-            "LivingMemory external API audit",
+            "Azure Memory external API audit",
         ),
         (
             "external/keys/revoke",
             "external_revoke_key_post",
             ["POST"],
-            "LivingMemory external API key revoke (POST alias)",
+            "Azure Memory external API key revoke (POST alias)",
         ),
         (
             "external/health",
             "external_health",
             ["GET"],
-            "LivingMemory external API health",
+            "Azure Memory external API health",
         ),
         (
             "external/personas",
             "external_personas",
             ["GET"],
-            "LivingMemory external API personas and scopes",
+            "Azure Memory external API personas and scopes",
         ),
         (
             "external/recall",
             "external_recall",
             ["POST"],
-            "LivingMemory external API recall",
+            "Azure Memory external API recall",
         ),
         (
             "external/memories",
             "external_write_memory",
             ["POST"],
-            "LivingMemory external API write memory",
+            "Azure Memory external API write memory",
         ),
         (
             "external/memories/<memory_id>",
             "external_get_memory",
             ["GET"],
-            "LivingMemory external API get memory",
+            "Azure Memory external API get memory",
         ),
         (
             "external/memories/<memory_id>/archive",
             "external_archive_memory",
             ["POST"],
-            "LivingMemory external API archive memory",
+            "Azure Memory external API archive memory",
         ),
     )
 
@@ -397,6 +417,33 @@ class PluginPageApi:
         if error:
             return error
         return await self.memory_handler.get_memory_detail(ready["memory_engine"])
+
+    async def get_memory_cognition(self):
+        """返回单条记忆的标签、关系边与信念。"""
+        ready, error = await self._ensure_plugin_ready(wait=False)
+        if error:
+            return error
+        return await self.cognition_handler.get_memory_cognition(
+            ready["memory_engine"]
+        )
+
+    async def list_memories_by_relation(self):
+        """按关系类型筛选参与该关系的记忆。"""
+        ready, error = await self._ensure_plugin_ready(wait=False)
+        if error:
+            return error
+        return await self.cognition_handler.list_memories_by_relation(
+            ready["memory_engine"]
+        )
+
+    async def list_recent_relations(self):
+        """返回全局最近的关系边与各类关系计数。"""
+        ready, error = await self._ensure_plugin_ready(wait=False)
+        if error:
+            return error
+        return await self.cognition_handler.list_recent_relations(
+            ready["memory_engine"]
+        )
 
     async def update_memory(self):
         """更新单个记忆的字段"""

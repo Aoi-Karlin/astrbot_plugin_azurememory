@@ -30,6 +30,7 @@ from ..managers.atom_lifecycle_manager import AtomLifecycleManager
 from ..managers.graph_memory_manager import GraphMemoryManager
 from ..processors.graph_extractor import GraphExtractor
 from ..processors.text_processor import TextProcessor
+from ..retrieval.astator_retriever import AstatorRelationshipRetriever
 from ..retrieval.atom_retriever import AtomRetriever
 from ..retrieval.bm25_retriever import BM25Retriever
 from ..retrieval.dual_route_retriever import DualRouteRetriever
@@ -172,6 +173,7 @@ class MemoryEngine(
         self.graph_vector_retriever = None
         self.graph_retriever = None
         self.graph_memory_manager = None
+        self.astator_retriever = None
         self.dual_route_retriever = None
         self.atom_store = None
         self.atom_lifecycle_manager = None
@@ -336,12 +338,18 @@ class MemoryEngine(
             self.graph_vector_retriever,
             self.graph_extractor,
         )
+        astator_config = self.config.get("astator_route") or {}
+        if isinstance(astator_config, dict) and astator_config.get("enabled"):
+            self.astator_retriever = AstatorRelationshipRetriever(
+                astator_config, self.text_processor
+            )
         self.dual_route_retriever = DualRouteRetriever(
             self.hybrid_retriever,
             self.graph_retriever,
             self.get_memory,
             self.config,
             memory_batch_loader=partial(retrieve_documents, self.faiss_db),
+            astator_retriever=self.astator_retriever,
         )
 
     async def close(self):
@@ -498,6 +506,38 @@ class MemoryEngine(
                 source_json TEXT NOT NULL,
                 created_at REAL NOT NULL,
                 updated_at REAL NOT NULL
+            )
+        """)
+
+            await connection.execute("""
+            CREATE TABLE IF NOT EXISTS memory_relations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                new_memory_id INTEGER NOT NULL,
+                old_memory_id INTEGER NOT NULL,
+                relation TEXT NOT NULL,
+                confidence REAL NOT NULL DEFAULT 0.0,
+                prediction_error REAL NOT NULL DEFAULT 0.0,
+                reason TEXT NOT NULL DEFAULT '',
+                created_at REAL NOT NULL,
+                UNIQUE(new_memory_id, old_memory_id, relation)
+            )
+        """)
+            await connection.execute("""
+            CREATE INDEX IF NOT EXISTS ix_memory_relations_old
+            ON memory_relations(old_memory_id, created_at DESC)
+        """)
+            await connection.execute("""
+            CREATE TABLE IF NOT EXISTS memory_beliefs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                scope TEXT NOT NULL,
+                persona_id TEXT NOT NULL DEFAULT '',
+                hypothesis TEXT NOT NULL,
+                confidence REAL NOT NULL DEFAULT 0.5,
+                conditions TEXT NOT NULL DEFAULT '',
+                evidence_memory_id INTEGER,
+                prediction_error REAL NOT NULL DEFAULT 0.0,
+                updated_at REAL NOT NULL,
+                UNIQUE(scope, persona_id, hypothesis)
             )
         """)
 

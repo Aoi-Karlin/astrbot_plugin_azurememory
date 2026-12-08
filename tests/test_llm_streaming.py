@@ -5,14 +5,14 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.base.config_validator import validate_config
-from astrbot_plugin_livingmemory.core.models.conversation_models import Message
-from astrbot_plugin_livingmemory.core.processors import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.base.config_validator import validate_config
+from astrbot_plugin_azurememory.core.models.conversation_models import Message
+from astrbot_plugin_azurememory.core.processors import (
     memory_processor as processor_module,
 )
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
-from astrbot_plugin_livingmemory.core.prompts import prompt_manager
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.core.prompts import prompt_manager
 
 NON_STREAM_ERROR = (
     "Error code: 400 - Non-stream chat request is currently not supported"

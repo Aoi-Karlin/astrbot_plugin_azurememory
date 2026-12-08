@@ -8,11 +8,11 @@ from unittest.mock import MagicMock, patch
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.page_api import PluginPageApi
-from astrbot_plugin_livingmemory.core.page_api_modules.diagnostics_handler import (
+from astrbot_plugin_azurememory.core.page_api import PluginPageApi
+from astrbot_plugin_azurememory.core.page_api_modules.diagnostics_handler import (
     DiagnosticsHandler,
 )
-from astrbot_plugin_livingmemory.core.page_api_modules.utils import PageApiUtils
+from astrbot_plugin_azurememory.core.page_api_modules.utils import PageApiUtils
 
 from .external_api_support import FakeMemoryEngine, make_config, make_service
 
@@ -151,7 +151,7 @@ async def test_audit_page_handler_clamps_limit(tmp_path):
         "500" if key == "limit" else default
     )
     with patch(
-        "astrbot_plugin_livingmemory.core.page_api_modules.external_handler.request",
+        "astrbot_plugin_azurememory.core.page_api_modules.external_handler.request",
         request,
     ):
         payload = await handler.list_audit({"memory_engine": engine})

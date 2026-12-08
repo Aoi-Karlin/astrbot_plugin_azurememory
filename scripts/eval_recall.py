@@ -298,10 +298,10 @@ async def _build_engine(workdir: Path, corpus: list[str]):
     _ensure_import_path()
     _silence_host_logs()
 
-    from astrbot_plugin_livingmemory.core.faiss_async_persist import (
+    from astrbot_plugin_azurememory.core.faiss_async_persist import (
         install_async_persist,
     )
-    from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
+    from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
 
     from astrbot.core.db.vec_db.faiss_impl.vec_db import FaissVecDB
 

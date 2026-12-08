@@ -1,11 +1,11 @@
 """Focused tests for graph-store subgraph shaping."""
 
 import pytest
-from astrbot_plugin_livingmemory.core.models.graph_models import (
+from astrbot_plugin_azurememory.core.models.graph_models import (
     GraphEntry,
     GraphNode,
 )
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
 
 @pytest.mark.asyncio
@@ -81,7 +81,7 @@ async def test_search_nodes_by_tokens_batches_large_token_lists(tmp_path):
 @pytest.mark.asyncio
 async def test_foreign_keys_cascade_on_runtime_connection(tmp_path):
     """运行时连接应开启外键级联，删除节点时关联边被自动清理。"""
-    from astrbot_plugin_livingmemory.core.models.graph_models import GraphEdge
+    from astrbot_plugin_azurememory.core.models.graph_models import GraphEdge
 
     store = GraphStore(str(tmp_path / "graph_fk_cascade.db"))
     await store.initialize()
@@ -117,7 +117,7 @@ async def test_foreign_keys_cascade_on_runtime_connection(tmp_path):
 @pytest.mark.asyncio
 async def test_add_edge_upsert_same_edge_key_is_idempotent(tmp_path):
     """同一 edge_key 重复写入应返回同一 id 且不产生重复边。"""
-    from astrbot_plugin_livingmemory.core.models.graph_models import GraphEdge
+    from astrbot_plugin_azurememory.core.models.graph_models import GraphEdge
 
     store = GraphStore(str(tmp_path / "graph_edge_upsert.db"))
     await store.initialize()
@@ -149,7 +149,7 @@ async def test_add_edge_upsert_same_edge_key_is_idempotent(tmp_path):
 @pytest.mark.asyncio
 async def test_read_connection_is_reused_across_queries(tmp_path, monkeypatch):
     """召回链路的只读查询复用同一条连接，不再每次 open/PRAGMA。"""
-    from astrbot_plugin_livingmemory.storage import graph_store as graph_store_module
+    from astrbot_plugin_azurememory.storage import graph_store as graph_store_module
 
     real_connect = graph_store_module.aiosqlite.connect
     opened: list[int] = []

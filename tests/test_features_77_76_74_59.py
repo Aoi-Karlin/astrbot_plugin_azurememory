@@ -13,16 +13,16 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.base.exceptions import LowQualityMemoryError
-from astrbot_plugin_livingmemory.core.command_handler import CommandHandler
-from astrbot_plugin_livingmemory.core.managers.conversation_manager import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.base.exceptions import LowQualityMemoryError
+from astrbot_plugin_azurememory.core.command_handler import CommandHandler
+from astrbot_plugin_azurememory.core.managers.conversation_manager import (
     ConversationManager,
 )
-from astrbot_plugin_livingmemory.core.models.conversation_models import Message
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
-from astrbot_plugin_livingmemory.core.retrieval.vector_retriever import VectorRetriever
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.core.models.conversation_models import Message
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.core.retrieval.vector_retriever import VectorRetriever
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
 
 from astrbot.api.platform import MessageType
 
@@ -257,7 +257,7 @@ async def test_summarize_calls_processor_and_stores_memory():
     )
 
     with patch(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         new=AsyncMock(return_value="persona_1"),
     ):
         msgs = [m async for m in handler.handle_summarize(_MockEvent())]
@@ -310,7 +310,7 @@ async def test_summarize_retries_once_on_low_quality_error():
     )
 
     with patch(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         new=AsyncMock(return_value="persona_1"),
     ):
         msgs = [m async for m in handler.handle_summarize(_MockEvent())]
@@ -355,7 +355,7 @@ async def test_summarize_updates_last_summarized_index():
     )
 
     with patch(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         new=AsyncMock(return_value=None),
     ):
         _ = [m async for m in handler.handle_summarize(_MockEvent())]
@@ -385,7 +385,7 @@ async def test_summarize_explicit_count_ignores_completed_progress():
     )
 
     with patch(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         new=AsyncMock(return_value=None),
     ):
         messages = [item async for item in handler.handle_summarize(_MockEvent(), 4)]

@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.memory_scope import (
+from astrbot_plugin_azurememory.core.memory_scope import (
     known_platform_names,
     legacy_user_scopes,
     resolve_event_memory_access,
@@ -140,7 +140,7 @@ def test_known_platform_names_tolerates_broken_host_objects():
 @pytest.mark.asyncio
 async def test_access_exposes_legacy_scopes_only_when_enabled(monkeypatch):
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         AsyncMock(return_value="p1"),
     )
     context = SimpleNamespace(
@@ -162,7 +162,7 @@ async def test_access_exposes_legacy_scopes_only_when_enabled(monkeypatch):
 @pytest.mark.asyncio
 async def test_extra_read_scopes_include_channel_scope(monkeypatch):
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         AsyncMock(return_value=None),
     )
     config = _config(True)
@@ -187,7 +187,7 @@ async def test_extra_read_scopes_include_channel_scope(monkeypatch):
 @pytest.mark.asyncio
 async def test_private_chat_has_no_channel_scope(monkeypatch):
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         AsyncMock(return_value=None),
     )
     config = _config(True)

@@ -1430,5 +1430,147 @@
                 "default": false
             }
         }
+    },
+    "memory_relations": {
+        "type": "object",
+        "description": "记忆关系分类与生命周期",
+        "invisible": false,
+        "items": {
+            "enabled": {
+                "type": "bool",
+                "description": "启用关系分类",
+                "default": false
+            },
+            "max_candidates": {
+                "type": "int",
+                "description": "每次写入最多比较的候选数",
+                "default": 8
+            },
+            "auto_supersede_confidence": {
+                "type": "float",
+                "description": "自动弃用的最低 SUPERSEDES 置信度",
+                "default": 0.8
+            },
+            "belief_alpha": {
+                "type": "float",
+                "description": "支持证据的信念学习率",
+                "default": 0.2
+            },
+            "belief_beta": {
+                "type": "float",
+                "description": "反证证据的信念衰减率",
+                "default": 0.2
+            }
+        }
+    },
+    "astator_route": {
+        "type": "object",
+        "description": "Astator 关系通道",
+        "invisible": false,
+        "items": {
+            "enabled": {
+                "type": "bool",
+                "description": "启用 Astator 第三路",
+                "default": true
+            },
+            "db_path": {
+                "type": "string",
+                "description": "Astator 数据库路径（空=自动发现）",
+                "default": ""
+            },
+            "scope_key": {
+                "type": "string",
+                "description": "Astator 作用域键",
+                "default": "g"
+            },
+            "max_items": {
+                "type": "int",
+                "description": "每轮最多贡献的关系记忆",
+                "default": 3
+            },
+            "max_age_days": {
+                "type": "int",
+                "description": "只取最近多少天",
+                "default": 180
+            },
+            "cache_ttl_seconds": {
+                "type": "int",
+                "description": "状态缓存秒数",
+                "default": 60
+            },
+            "document_route_weight": {
+                "type": "float",
+                "description": "文档路权重",
+                "default": 0.55
+            },
+            "graph_route_weight": {
+                "type": "float",
+                "description": "图谱路权重",
+                "default": 0.3
+            },
+            "astator_route_weight": {
+                "type": "float",
+                "description": "关系路权重",
+                "default": 0.15
+            }
+        }
+    },
+    "recall_guard": {
+        "type": "object",
+        "description": "条件召回评审",
+        "invisible": false,
+        "items": {
+            "enabled": {
+                "type": "bool",
+                "description": "启用条件召回评审",
+                "default": true
+            },
+            "provider_id": {
+                "type": "string",
+                "description": "评审用小模型 Provider ID",
+                "hint": "留空则禁用评审调用",
+                "default": ""
+            },
+            "low_score": {
+                "type": "float",
+                "description": "模糊区间下界",
+                "default": 0.3
+            },
+            "high_score": {
+                "type": "float",
+                "description": "模糊区间上界",
+                "default": 0.6
+            },
+            "sensitive_terms": {
+                "type": "list",
+                "description": "关系敏感词",
+                "default": [
+                    "你记得吗",
+                    "上次",
+                    "之前",
+                    "我们",
+                    "记得",
+                    "说过",
+                    "答应",
+                    "关系",
+                    "称呼"
+                ]
+            },
+            "max_calls_per_request": {
+                "type": "int",
+                "description": "单请求最多调用次数",
+                "default": 1
+            },
+            "timeout_seconds": {
+                "type": "int",
+                "description": "评审超时秒数",
+                "default": 8
+            },
+            "cache_ttl_seconds": {
+                "type": "int",
+                "description": "评审缓存秒数",
+                "default": 60
+            }
+        }
     }
 }

@@ -14,7 +14,7 @@ import pytest
 import pytest_asyncio
 
 from astrbot.core.message.components import Plain
-from astrbot_plugin_livingmemory.core.base.exceptions import (
+from astrbot_plugin_azurememory.core.base.exceptions import (
     LowQualityMemoryError,
     MemoryParseError,
 )

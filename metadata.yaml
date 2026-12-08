@@ -1,9 +1,9 @@
-name: astrbot_plugin_livingmemory
-display_name: LivingMemory
-author: lxfight
-version: 2.15.1
-desc: 为 AstrBot 打造的、拥有完整记忆生命周期的智能长期记忆插件（v2.0 重构版）。
-short_desc: 拥有完整记忆生命周期的智能长期记忆插件
-repo: https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory
+name: astrbot_plugin_azurememory
+display_name: Azure Memory
+author: "Azure (fork of lxfight)"
+version: 2.15.1-azure.1
+desc: "Azure 系长期记忆插件：在 LivingMemory 2.15.1 基础上实现关系分类与认知记忆层。"
+short_desc: "带关系分类与认知层的长期记忆"
+repo: ""
 category: ai_context
 astrbot_version: ">=4.24.2,<5"

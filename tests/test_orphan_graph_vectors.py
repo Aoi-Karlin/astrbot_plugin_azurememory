@@ -7,15 +7,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.command_handler import CommandHandler
-from astrbot_plugin_livingmemory.core.managers.graph_memory_manager import (
+from astrbot_plugin_azurememory.core.command_handler import CommandHandler
+from astrbot_plugin_azurememory.core.managers.graph_memory_manager import (
     GraphMemoryManager,
 )
-from astrbot_plugin_livingmemory.core.processors.graph_extractor import GraphExtractor
-from astrbot_plugin_livingmemory.core.retrieval.graph_vector_retriever import (
+from astrbot_plugin_azurememory.core.processors.graph_extractor import GraphExtractor
+from astrbot_plugin_azurememory.core.retrieval.graph_vector_retriever import (
     GraphVectorRetriever,
 )
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
 
 class _InMemoryGraphDocumentStorage:

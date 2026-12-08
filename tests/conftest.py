@@ -5,6 +5,7 @@ pytest 配置文件
 
 import asyncio
 import logging
+import os
 import sys
 import tempfile
 import types
@@ -17,7 +18,10 @@ import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PLUGINS_DIR = Path(__file__).resolve().parents[2]
-ASTRBOT_ROOT = Path(__file__).resolve().parents[4]
+try:
+    ASTRBOT_ROOT = Path(__file__).resolve().parents[4]
+except IndexError:
+    ASTRBOT_ROOT = Path(os.environ.get("ASTRBOT_ROOT", PROJECT_ROOT.parent))
 
 for candidate in (PROJECT_ROOT, PLUGINS_DIR, ASTRBOT_ROOT):
     candidate_str = str(candidate)
@@ -27,13 +31,13 @@ for candidate in (PROJECT_ROOT, PLUGINS_DIR, ASTRBOT_ROOT):
 
 def _ensure_plugin_package_alias() -> None:
     """将当前源码目录暴露为测试中使用的包名。"""
-    if "astrbot_plugin_livingmemory" in sys.modules:
+    if "astrbot_plugin_azurememory" in sys.modules:
         return
 
-    plugin_pkg = types.ModuleType("astrbot_plugin_livingmemory")
+    plugin_pkg = types.ModuleType("astrbot_plugin_azurememory")
     plugin_pkg.__path__ = [str(PROJECT_ROOT)]
     plugin_pkg.__file__ = str(PROJECT_ROOT / "__init__.py")
-    sys.modules["astrbot_plugin_livingmemory"] = plugin_pkg
+    sys.modules["astrbot_plugin_azurememory"] = plugin_pkg
 
 
 def _install_optional_dependency_stubs() -> None:
@@ -446,7 +450,7 @@ except Exception:
 @pytest.fixture(scope="session", autouse=True)
 def _init_i18n() -> None:
     """确保测试运行前 i18n 翻译已加载。"""
-    from astrbot_plugin_livingmemory.core.i18n_backend import init as i18n_init
+    from astrbot_plugin_azurememory.core.i18n_backend import init as i18n_init
 
     i18n_init("zh")
 

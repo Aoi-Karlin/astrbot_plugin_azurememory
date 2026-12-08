@@ -9,24 +9,24 @@ from unittest.mock import AsyncMock
 import aiosqlite
 import pytest
 import pytest_asyncio
-from astrbot_plugin_livingmemory.core.faiss_async_persist import install_async_persist
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.models.graph_models import GraphNode
-from astrbot_plugin_livingmemory.core.models.memory_atom import MemoryAtom
-from astrbot_plugin_livingmemory.core.processors.graph_extractor import GraphExtractor
-from astrbot_plugin_livingmemory.core.processors.text_processor import TextProcessor
-from astrbot_plugin_livingmemory.core.retrieval.bm25_retriever import BM25Retriever
-from astrbot_plugin_livingmemory.core.retrieval.dual_route_retriever import (
+from astrbot_plugin_azurememory.core.faiss_async_persist import install_async_persist
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.models.graph_models import GraphNode
+from astrbot_plugin_azurememory.core.models.memory_atom import MemoryAtom
+from astrbot_plugin_azurememory.core.processors.graph_extractor import GraphExtractor
+from astrbot_plugin_azurememory.core.processors.text_processor import TextProcessor
+from astrbot_plugin_azurememory.core.retrieval.bm25_retriever import BM25Retriever
+from astrbot_plugin_azurememory.core.retrieval.dual_route_retriever import (
     DualRouteRetriever,
 )
-from astrbot_plugin_livingmemory.core.retrieval.graph_keyword_retriever import (
+from astrbot_plugin_azurememory.core.retrieval.graph_keyword_retriever import (
     GraphKeywordResult,
 )
-from astrbot_plugin_livingmemory.core.retrieval.graph_retriever import GraphRetriever
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridResult
-from astrbot_plugin_livingmemory.core.retrieval.rrf_fusion import RRFFusion
-from astrbot_plugin_livingmemory.core.retrieval.vector_retriever import VectorRetriever
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+from astrbot_plugin_azurememory.core.retrieval.graph_retriever import GraphRetriever
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridResult
+from astrbot_plugin_azurememory.core.retrieval.rrf_fusion import RRFFusion
+from astrbot_plugin_azurememory.core.retrieval.vector_retriever import VectorRetriever
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
 from astrbot.core.db.vec_db.faiss_impl.vec_db import FaissVecDB
 
@@ -313,7 +313,7 @@ async def test_atom_route_recovers_a_live_fact_when_document_routes_miss(
 
 @pytest.mark.asyncio
 async def test_graph_only_results_use_one_batch_document_read():
-    from astrbot_plugin_livingmemory.core.retrieval.graph_retriever import GraphResult
+    from astrbot_plugin_azurememory.core.retrieval.graph_retriever import GraphResult
 
     graph_results = [GraphResult(i, 0.8, 0.1, 0.8, None, "fact", {}) for i in (1, 2, 3)]
     batch_loader = AsyncMock(

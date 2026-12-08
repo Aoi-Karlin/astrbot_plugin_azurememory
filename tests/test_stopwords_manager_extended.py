@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from astrbot_plugin_livingmemory.core.utils.stopwords_manager import (
+from astrbot_plugin_azurememory.core.utils.stopwords_manager import (
     StopwordsManager,
     get_stopwords_manager,
 )

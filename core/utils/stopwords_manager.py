@@ -237,7 +237,7 @@ class StopwordsManager:
             filepath.parent.mkdir(parents=True, exist_ok=True)
             words = sorted(self._get_builtin_stopwords())
             async with aiofiles.open(filepath, "w", encoding="utf-8") as f:
-                await f.write("# Generated fallback stopwords for LivingMemory\n")
+                await f.write("# Generated fallback stopwords for Azure Memory\n")
                 for word in words:
                     await f.write(f"{word}\n")
             logger.info(f"已生成后备停用词文件: {filepath}")

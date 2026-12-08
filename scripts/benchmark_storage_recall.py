@@ -1,4 +1,4 @@
-"""Benchmark storage and recall paths against a real LivingMemory database.
+"""Benchmark storage and recall paths against a real Azure Memory database.
 
 Copies a plugin database into a temporary directory with SQLite's backup API
 (read-only source, consistent snapshot) and measures the graph-route read path,
@@ -26,27 +26,27 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ASTRBOT_ROOT = PROJECT_ROOT.parents[2]
 sys.path[:0] = [str(PROJECT_ROOT.parent), str(ASTRBOT_ROOT)]
 
-from astrbot_plugin_livingmemory.core.managers.graph_memory_manager import (  # noqa: E402
+from astrbot_plugin_azurememory.core.managers.graph_memory_manager import (  # noqa: E402
     GraphMemoryManager,
 )
-from astrbot_plugin_livingmemory.core.models.memory_atom import (  # noqa: E402
+from astrbot_plugin_azurememory.core.models.memory_atom import (  # noqa: E402
     AtomType,
     MemoryAtom,
 )
-from astrbot_plugin_livingmemory.core.processors.graph_extractor import (  # noqa: E402
+from astrbot_plugin_azurememory.core.processors.graph_extractor import (  # noqa: E402
     GraphExtractor,
 )
-from astrbot_plugin_livingmemory.core.processors.text_processor import (  # noqa: E402
+from astrbot_plugin_azurememory.core.processors.text_processor import (  # noqa: E402
     TextProcessor,
 )
-from astrbot_plugin_livingmemory.core.retrieval.bm25_retriever import (  # noqa: E402
+from astrbot_plugin_azurememory.core.retrieval.bm25_retriever import (  # noqa: E402
     BM25Retriever,
 )
-from astrbot_plugin_livingmemory.core.retrieval.graph_keyword_retriever import (  # noqa: E402
+from astrbot_plugin_azurememory.core.retrieval.graph_keyword_retriever import (  # noqa: E402
     GraphKeywordRetriever,
 )
-from astrbot_plugin_livingmemory.storage.atom_store import AtomStore  # noqa: E402
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore  # noqa: E402
+from astrbot_plugin_azurememory.storage.atom_store import AtomStore  # noqa: E402
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore  # noqa: E402
 
 MISS_QUERY = "完全不存在的冷门词组zzz"
 

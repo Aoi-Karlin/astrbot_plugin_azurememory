@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from astrbot_plugin_livingmemory.core.base.config_validator import AgentToolsConfig
+from astrbot_plugin_azurememory.core.base.config_validator import AgentToolsConfig
 
 SCHEMA_PATH = (
     Path(__file__).resolve().parents[1] / "_conf_schema.json"

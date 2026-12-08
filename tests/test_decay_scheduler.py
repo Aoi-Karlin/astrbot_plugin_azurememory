@@ -7,7 +7,7 @@ import os
 import time
 
 import pytest
-from astrbot_plugin_livingmemory.core.schedulers.decay_scheduler import DecayScheduler
+from astrbot_plugin_azurememory.core.schedulers.decay_scheduler import DecayScheduler
 
 from tests.real_engine_support import close_engine, make_engine
 

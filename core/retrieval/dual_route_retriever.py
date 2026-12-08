@@ -24,9 +24,11 @@ class DualRouteRetriever:
         memory_loader: Callable[[int], Awaitable[dict[str, Any] | None]],
         config: dict[str, Any] | None = None,
         memory_batch_loader=None,
+        astator_retriever=None,
     ):
         self.document_retriever = document_retriever
         self.graph_retriever = graph_retriever
+        self.astator_retriever = astator_retriever
         self.memory_loader = memory_loader
         self.memory_batch_loader = memory_batch_loader
         self.config = config or {}
@@ -34,6 +36,9 @@ class DualRouteRetriever:
             self.config.get("document_route_weight", 0.65)
         )
         self.graph_route_weight = float(self.config.get("graph_route_weight", 0.35))
+        self.astator_route_weight = float(
+            self.config.get("astator_route_weight", 0.15)
+        )
         self.cross_route_bonus = float(self.config.get("cross_route_bonus", 0.08))
         self.dynamic_route_weighting = bool(
             self.config.get("dynamic_route_weighting", True)
@@ -48,6 +53,7 @@ class DualRouteRetriever:
         diagnostics: dict[str, Any] | None = None,
         *,
         relevance_only: bool = False,
+        user_id: str | None = None,
     ) -> list[HybridResult]:
         """Run both retrieval routes and merge their memory candidates."""
         timeout = self.config.get("retrieval_timeout_seconds", 10.0) * 2 + 1
@@ -70,6 +76,7 @@ class DualRouteRetriever:
             (
                 (doc_results, doc_error, doc_ms),
                 (graph_results, graph_error, graph_ms),
+                (astator_results, astator_error, astator_ms),
             ) = await asyncio.gather(
                 self._timed_route(
                     "document",
@@ -83,6 +90,20 @@ class DualRouteRetriever:
                     self.graph_retriever.search(
                         query, max(k * 2, k), session_id, persona_id, **graph_options
                     ),
+                    timeout,
+                ),
+                self._timed_route(
+                    "astator",
+                    self.astator_retriever.search(
+                        query,
+                        max(k, 3),
+                        session_id,
+                        persona_id,
+                        user_id=user_id,
+                        diagnostics=graph_diagnostics,
+                    )
+                    if self.astator_retriever is not None
+                    else self._empty_route(),
                     timeout,
                 ),
             )
@@ -100,6 +121,14 @@ class DualRouteRetriever:
                 graph_error,
                 details={"candidates": len(graph_results), "ms": graph_ms},
             )
+            if self.astator_retriever is not None:
+                merge_route(
+                    diagnostics,
+                    "astator",
+                    {},
+                    astator_error,
+                    details={"candidates": len(astator_results), "ms": astator_ms},
+                )
         finally:
             if token is not None:
                 query_embeddings.reset(token)
@@ -109,12 +138,20 @@ class DualRouteRetriever:
                 if cache:
                     await asyncio.gather(*cache.values(), return_exceptions=True)
 
-        if not graph_results:
+        if not graph_results and not astator_results:
             if diagnostics is not None and len(doc_results) > k:
                 diagnostics["candidate_limited"] = True
             return doc_results[:k]
 
         document_weight, graph_weight, intent = self._route_weights_for_query(query)
+        astator_weight = 0.0
+        if astator_results:
+            astator_weight = max(0.0, self.astator_route_weight)
+            total = document_weight + graph_weight + astator_weight
+            if total > 0:
+                document_weight /= total
+                graph_weight /= total
+                astator_weight /= total
 
         document_max = (
             max((item.final_score for item in doc_results), default=1.0) or 1.0
@@ -122,17 +159,24 @@ class DualRouteRetriever:
         graph_max = (
             max((item.final_score for item in graph_results), default=1.0) or 1.0
         )
+        astator_max = (
+            max((item.final_score for item in astator_results), default=1.0) or 1.0
+        )
 
         doc_map = {item.doc_id: item for item in doc_results}
         graph_map = {item.doc_id: item for item in graph_results}
-        all_doc_ids = set(doc_map) | set(graph_map)
+        astator_map = {item.doc_id: item for item in astator_results}
+        all_doc_ids = set(doc_map) | set(graph_map) | set(astator_map)
 
         missing_ids = [
             doc_id
             for doc_id in all_doc_ids
-            if doc_id not in doc_map
-            or not doc_map[doc_id].content
-            or not doc_map[doc_id].metadata
+            if (doc_id in doc_map or doc_id in graph_map)
+            and (
+                doc_id not in doc_map
+                or not doc_map[doc_id].content
+                or not doc_map[doc_id].metadata
+            )
         ]
         loaded = {}
         if missing_ids:
@@ -151,6 +195,7 @@ class DualRouteRetriever:
         for doc_id in all_doc_ids:
             doc_result = doc_map.get(doc_id)
             graph_result = graph_map.get(doc_id)
+            astator_result = astator_map.get(doc_id)
 
             doc_signal = (
                 doc_result.final_score / document_max if doc_result is not None else 0.0
@@ -158,6 +203,11 @@ class DualRouteRetriever:
             graph_signal = (
                 graph_result.final_score / graph_max
                 if graph_result is not None
+                else 0.0
+            )
+            astator_signal = (
+                astator_result.final_score / astator_max
+                if astator_result is not None
                 else 0.0
             )
             route_bonus = (
@@ -172,7 +222,9 @@ class DualRouteRetriever:
                 if doc_result is not None and isinstance(doc_result.metadata, dict)
                 else {}
             )
-
+            if not memory_content and astator_result is not None:
+                memory_content = astator_result.content
+                memory_metadata = dict(astator_result.metadata)
             if not memory_content or not memory_metadata:
                 memory = loaded.get(doc_id)
                 if not memory:
@@ -185,6 +237,7 @@ class DualRouteRetriever:
                 1.0,
                 document_weight * doc_signal
                 + graph_weight * graph_signal
+                + astator_weight * astator_signal
                 + route_bonus,
             )
 
@@ -193,12 +246,16 @@ class DualRouteRetriever:
                 score_breakdown.update(doc_result.score_breakdown)
             if graph_result and graph_result.score_breakdown:
                 score_breakdown.update(graph_result.score_breakdown)
+            if astator_result and astator_result.score_breakdown:
+                score_breakdown.update(astator_result.score_breakdown)
             score_breakdown.update(
                 {
                     "document_route_score": round(doc_signal, 4),
                     "graph_route_score": round(graph_signal, 4),
+                    "astator_route_score": round(astator_signal, 4),
                     "document_route_weight": round(document_weight, 4),
                     "graph_route_weight": round(graph_weight, 4),
+                    "astator_route_weight": round(astator_weight, 4),
                     "cross_route_bonus": round(route_bonus, 4),
                     "dual_route_final_score": round(final_score, 4),
                 }
@@ -328,6 +385,9 @@ class DualRouteRetriever:
             if len(merged_results) > k:
                 diagnostics["candidate_limited"] = True
         return final
+
+    async def _empty_route(self):
+        return []
 
     async def _timed_route(self, name: str, awaitable, timeout: float):
         """Run one route through ``search_route`` and measure its latency.

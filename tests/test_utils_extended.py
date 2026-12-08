@@ -5,15 +5,15 @@ import time
 from datetime import datetime
 
 import pytz
-from astrbot_plugin_livingmemory.core.base.constants import (
+from astrbot_plugin_azurememory.core.base.constants import (
     MEMORY_INJECTION_FOOTER,
     MEMORY_INJECTION_HEADER,
 )
-from astrbot_plugin_livingmemory.core.utils import (
+from astrbot_plugin_azurememory.core.utils import (
     extract_json_from_response,
     format_memories_for_injection,
 )
-from astrbot_plugin_livingmemory.core.utils.formatting import (
+from astrbot_plugin_azurememory.core.utils.formatting import (
     safe_parse_metadata,
     validate_timestamp,
 )

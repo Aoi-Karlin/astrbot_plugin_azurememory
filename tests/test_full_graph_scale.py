@@ -3,8 +3,8 @@
 import json
 
 import pytest
-from astrbot_plugin_livingmemory.core.models.graph_models import GraphNode
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+from astrbot_plugin_azurememory.core.models.graph_models import GraphNode
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
 EDGE_FIELDS = {
     "id",

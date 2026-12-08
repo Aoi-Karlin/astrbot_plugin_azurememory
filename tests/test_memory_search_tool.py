@@ -12,9 +12,9 @@ from types import SimpleNamespace
 import pytest
 import pytest_asyncio
 
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.memory_scope import GLOBAL_MEMORY_SCOPE
-from astrbot_plugin_livingmemory.core.tools.memory_search_tool import MemorySearchTool
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.memory_scope import GLOBAL_MEMORY_SCOPE
+from astrbot_plugin_azurememory.core.tools.memory_search_tool import MemorySearchTool
 
 from tests.real_engine_support import HostContext, close_engine, make_engine
 

@@ -4,8 +4,8 @@ from pathlib import Path
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.managers.profile_manager import (
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.managers.profile_manager import (
     ProfileManager,
     normalize_profile_updates,
 )

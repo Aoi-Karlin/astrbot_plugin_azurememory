@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.processors.text_processor import TextProcessor
-from astrbot_plugin_livingmemory.core.retrieval.bm25_retriever import (
+from astrbot_plugin_azurememory.core.processors.text_processor import TextProcessor
+from astrbot_plugin_azurememory.core.retrieval.bm25_retriever import (
     BM25Retriever,
     with_cjk_bigrams,
 )

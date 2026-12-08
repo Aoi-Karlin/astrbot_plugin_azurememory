@@ -10,12 +10,12 @@ from types import SimpleNamespace
 import faiss
 import numpy as np
 import pytest
-import astrbot_plugin_livingmemory.core.plugin_initializer_faiss as faiss_mod
+import astrbot_plugin_azurememory.core.plugin_initializer_faiss as faiss_mod
 from astrbot.core.provider.entities import LLMResponse, ProviderMeta
 from astrbot.core.provider.provider import EmbeddingProvider, Provider
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.base.exceptions import InitializationError
-from astrbot_plugin_livingmemory.core.plugin_initializer import PluginInitializer
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.base.exceptions import InitializationError
+from astrbot_plugin_azurememory.core.plugin_initializer import PluginInitializer
 
 from tests.integration.test_real_db_end_to_end import _DeterministicLLMProvider
 
@@ -410,7 +410,7 @@ def test_load_faiss_vec_db_class_installs_ascii_bridge_markers(
     monkeypatch, tmp_path
 ) -> None:
     """Regression #290: real loader installs ASCII path bridge markers on faiss I/O."""
-    from astrbot_plugin_livingmemory.core.utils.faiss_path_bridge import (
+    from astrbot_plugin_azurememory.core.utils.faiss_path_bridge import (
         bridge_installed,
     )
 

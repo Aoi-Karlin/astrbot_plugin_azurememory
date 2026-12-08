@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.models.memory_atom import AtomType, MemoryAtom
-from astrbot_plugin_livingmemory.core.processors.text_processor import TextProcessor
-from astrbot_plugin_livingmemory.storage.atom_store import AtomStore
+from astrbot_plugin_azurememory.core.models.memory_atom import AtomType, MemoryAtom
+from astrbot_plugin_azurememory.core.processors.text_processor import TextProcessor
+from astrbot_plugin_azurememory.storage.atom_store import AtomStore
 
 
 async def _store_with_atom(

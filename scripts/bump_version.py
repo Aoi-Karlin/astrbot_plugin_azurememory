@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bump the LivingMemory plugin version in every file that hardcodes it.
+"""Bump the Azure Memory plugin version in every file that hardcodes it.
 
 Version sources: metadata.yaml, package.json, package-lock.json and
 backup_manager.PLUGIN_VERSION. The plugin class intentionally has no

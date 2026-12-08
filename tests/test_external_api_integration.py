@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from astrbot_plugin_livingmemory.core.external_api import ExternalApiService
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.external_api import ExternalApiService
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
 
 from .external_api_support import bearer, make_config
 from .test_memory_engine import _FakeFaissDB

@@ -1,4 +1,4 @@
-Agentic long-term memory recall policy (LivingMemory Beta):
+Agentic long-term memory recall policy (Azure Memory Beta):
 
 1. Any memories already injected into this conversation are only partial candidates, not the full history, and not a guarantee of accuracy.
 2. When the user asks about past events, shared experiences, agreements, preferences, or refers to a person or event ambiguously, first check whether you already hold concrete, specific evidence about it.

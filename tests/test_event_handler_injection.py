@@ -13,7 +13,7 @@ import pytest_asyncio
 
 from astrbot.core.agent.message import TextPart
 from astrbot.core.message.components import Plain
-from astrbot_plugin_livingmemory.core.base.constants import (
+from astrbot_plugin_azurememory.core.base.constants import (
     MEMORY_INJECTION_FOOTER,
     MEMORY_INJECTION_HEADER,
 )

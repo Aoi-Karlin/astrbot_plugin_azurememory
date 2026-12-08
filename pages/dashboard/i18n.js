@@ -27,7 +27,7 @@
     "common.disabled":    { zh: "未启用", en: "Disabled", ru: "Отключено" },
 
     /* ---- Title / Header ---- */
-    "page.title":         { zh: "LivingMemory 控制台", en: "LivingMemory Console", ru: "Консоль LivingMemory" },
+    "page.title":         { zh: "Azure Memory 控制台", en: "Azure Memory Console", ru: "Консоль Azure Memory" },
     "header.lang":        { zh: "语言", en: "Language", ru: "Язык" },
     "language.toast":     { zh: "语言：{0}", en: "Language: {0}", ru: "Язык: {0}" },
 
@@ -760,7 +760,7 @@
     "origin.auto": "自動要約",
     "origin.import": "インポート",
     "origin.resummarize": "再要約",
-    "page.title": "LivingMemory コンソール",
+    "page.title": "Azure Memory コンソール",
     "pagination.next": "次へ",
     "pagination.prev": "前へ",
     "prompt.customized": "カスタマイズ済み",

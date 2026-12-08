@@ -10,17 +10,17 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 from astrbot.api.platform import MessageType
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.base.config_validator import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.base.config_validator import (
     ChannelMemoryConfig,
-    LivingMemoryConfig,
+    AzureMemoryConfig,
 )
-from astrbot_plugin_livingmemory.core.event_handler import EventHandler
-from astrbot_plugin_livingmemory.core.managers.conversation_manager import (
+from astrbot_plugin_azurememory.core.event_handler import EventHandler
+from astrbot_plugin_azurememory.core.managers.conversation_manager import (
     ConversationManager,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.memory_scope import (
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.memory_scope import (
     CHANNEL_SCOPE_PREFIX,
     channel_scope_parts,
     is_channel_scope,
@@ -31,8 +31,8 @@ from astrbot_plugin_livingmemory.core.memory_scope import (
     resolve_channel_memory_scope,
     resolve_event_memory_access,
 )
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridResult
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridResult
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
 from tests.test_agentic_engine_retrieval import _SharedDbFaiss
 
 CHANNEL = f"{CHANNEL_SCOPE_PREFIX}:qq:group-42"
@@ -201,7 +201,7 @@ def test_channel_config_defaults_match_schema_and_i18n():
     assert defaults.min_user_slots == 1
     assert defaults.min_channel_slots == 1
     assert defaults.include_archived is False
-    assert LivingMemoryConfig().channel_memory.enabled is False
+    assert AzureMemoryConfig().channel_memory.enabled is False
 
     root = Path(__file__).resolve().parents[1]
     schema = json.loads((root / "_conf_schema.json").read_text(encoding="utf-8"))

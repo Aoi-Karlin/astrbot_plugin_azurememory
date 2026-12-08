@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 from astrbot.api.platform import MessageType
 from astrbot.core.message.components import Plain
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.event_handler import EventHandler
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.event_handler import EventHandler
 
 from tests.real_engine_support import SummaryProvider, close_handler, make_handler
 

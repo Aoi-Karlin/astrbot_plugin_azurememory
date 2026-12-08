@@ -3,7 +3,7 @@
 import json
 from types import SimpleNamespace
 
-from astrbot_plugin_livingmemory.core.base import usage_metrics
+from astrbot_plugin_azurememory.core.base import usage_metrics
 
 _NUMERIC_KEYS = (
     "calls",

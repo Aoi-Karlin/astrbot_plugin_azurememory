@@ -12,19 +12,19 @@ import pytest
 from astrbot.api import logger as astrbot_logger
 from astrbot.api.platform import MessageType
 from astrbot.core.message.components import Plain
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.memory_scope import adapter_access
-from astrbot_plugin_livingmemory.core.processors.graph_extractor import GraphExtractor
-from astrbot_plugin_livingmemory.core.processors.text_processor import TextProcessor
-from astrbot_plugin_livingmemory.core.retrieval.graph_keyword_retriever import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.memory_scope import adapter_access
+from astrbot_plugin_azurememory.core.processors.graph_extractor import GraphExtractor
+from astrbot_plugin_azurememory.core.processors.text_processor import TextProcessor
+from astrbot_plugin_azurememory.core.retrieval.graph_keyword_retriever import (
     GraphKeywordRetriever,
 )
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridRetriever
-from astrbot_plugin_livingmemory.core.utils.formatting import (
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridRetriever
+from astrbot_plugin_azurememory.core.utils.formatting import (
     format_memories_for_injection,
 )
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
-from astrbot_plugin_livingmemory.storage.sqlite_connection import open_connection
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore
+from astrbot_plugin_azurememory.storage.sqlite_connection import open_connection
 
 from tests.real_engine_support import close_engine, close_handler, make_engine, make_handler
 

@@ -24,10 +24,10 @@ async def benchmark(args):
     sys.path[:0] = [str(root.parent), str(root.parents[2])]
     import faiss
     import numpy as np
-    from astrbot_plugin_livingmemory.core.faiss_async_persist import (
+    from astrbot_plugin_azurememory.core.faiss_async_persist import (
         install_async_persist,
     )
-    from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
+    from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
 
     from astrbot.core.db.vec_db.faiss_impl.vec_db import FaissVecDB
 

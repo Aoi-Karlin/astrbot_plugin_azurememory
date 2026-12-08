@@ -7,11 +7,11 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.tools.memory_forget_tool import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.tools.memory_forget_tool import (
     MemoryForgetTool,
 )
-from astrbot_plugin_livingmemory.core.utils.json_utils import safe_json_dict
+from astrbot_plugin_azurememory.core.utils.json_utils import safe_json_dict
 
 from tests.real_engine_support import HostContext, close_engine, make_engine
 

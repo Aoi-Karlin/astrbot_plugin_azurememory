@@ -5,9 +5,9 @@ Tests for config manager and validator behavior.
 from unittest.mock import patch
 
 import pytest
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.base.config_validator import validate_config
-from astrbot_plugin_livingmemory.core.base.exceptions import ConfigurationError
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.base.config_validator import validate_config
+from astrbot_plugin_azurememory.core.base.exceptions import ConfigurationError
 
 
 class _WritableConfig(dict):
@@ -187,7 +187,7 @@ def test_legacy_injection_mode_normalized_with_single_warning() -> None:
     raw = _WritableConfig({"recall_engine": {"injection_method": "fake_tool_call"}})
 
     with patch(
-        "astrbot_plugin_livingmemory.core.base.config_manager.logger.warning"
+        "astrbot_plugin_azurememory.core.base.config_manager.logger.warning"
     ) as warning:
         manager = ConfigManager(raw)
 

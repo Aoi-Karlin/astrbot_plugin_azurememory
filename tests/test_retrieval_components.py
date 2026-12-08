@@ -13,32 +13,32 @@ from unittest.mock import AsyncMock, call
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.models.default_stopwords import DEFAULT_STOPWORDS
-from astrbot_plugin_livingmemory.core.processors.text_processor import TextProcessor
-from astrbot_plugin_livingmemory.core.retrieval.bm25_retriever import BM25Retriever
-from astrbot_plugin_livingmemory.core.retrieval.dual_route_retriever import (
+from astrbot_plugin_azurememory.core.models.default_stopwords import DEFAULT_STOPWORDS
+from astrbot_plugin_azurememory.core.processors.text_processor import TextProcessor
+from astrbot_plugin_azurememory.core.retrieval.bm25_retriever import BM25Retriever
+from astrbot_plugin_azurememory.core.retrieval.dual_route_retriever import (
     DualRouteRetriever,
 )
-from astrbot_plugin_livingmemory.core.retrieval.graph_retriever import (
+from astrbot_plugin_azurememory.core.retrieval.graph_retriever import (
     GraphResult,
     GraphRetriever,
 )
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import (
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import (
     HybridResult,
     HybridRetriever,
 )
-from astrbot_plugin_livingmemory.core.retrieval.memory_index_writer import (
+from astrbot_plugin_azurememory.core.retrieval.memory_index_writer import (
     MemoryIndexWriter,
 )
-from astrbot_plugin_livingmemory.core.retrieval.rrf_fusion import (
+from astrbot_plugin_azurememory.core.retrieval.rrf_fusion import (
     BM25Result as RRFBM25Result,
 )
-from astrbot_plugin_livingmemory.core.retrieval.rrf_fusion import (
+from astrbot_plugin_azurememory.core.retrieval.rrf_fusion import (
     RRFFusion,
     VectorResult,
 )
-from astrbot_plugin_livingmemory.core.retrieval.vector_retriever import VectorRetriever
-from astrbot_plugin_livingmemory.core.utils.stopwords_manager import StopwordsManager
+from astrbot_plugin_azurememory.core.retrieval.vector_retriever import VectorRetriever
+from astrbot_plugin_azurememory.core.utils.stopwords_manager import StopwordsManager
 
 
 @pytest.mark.asyncio
@@ -188,7 +188,7 @@ async def test_bm25_does_not_warn_for_non_exact_documents_fts(
 
     warnings = []
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.retrieval.bm25_retriever.logger.warning",
+        "astrbot_plugin_azurememory.core.retrieval.bm25_retriever.logger.warning",
         lambda message: warnings.append(message),
     )
 
@@ -608,7 +608,7 @@ async def test_mmr_dedup_reduces_semantic_duplicates():
 
 def test_apply_mmr_returns_k_results():
     """_apply_mmr 应精确返回 k 条结果（当候选数 > k 时）。"""
-    from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridResult
+    from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridResult
 
     retriever = HybridRetriever(
         bm25_retriever=cast(BM25Retriever, _DummyBM25()),
@@ -871,10 +871,10 @@ async def test_hybrid_retriever_fallback_disabled_raises_on_both_fail():
 
 def test_weighting_metadata_json_string():
     """_apply_weighting 应正确解析 JSON 字符串格式的 metadata。"""
-    from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import (
+    from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import (
         HybridRetriever,
     )
-    from astrbot_plugin_livingmemory.core.retrieval.rrf_fusion import FusedResult
+    from astrbot_plugin_azurememory.core.retrieval.rrf_fusion import FusedResult
 
     now = time.time()
     fused = [
@@ -900,10 +900,10 @@ def test_weighting_metadata_json_string():
 
 def test_weighting_metadata_none():
     """_apply_weighting 应对 None metadata 回退到空字典。"""
-    from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import (
+    from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import (
         HybridRetriever,
     )
-    from astrbot_plugin_livingmemory.core.retrieval.rrf_fusion import FusedResult
+    from astrbot_plugin_azurememory.core.retrieval.rrf_fusion import FusedResult
 
     now = time.time()
     fused = [
@@ -932,10 +932,10 @@ def test_weighting_metadata_none():
 
 def test_weighting_metadata_corrupted():
     """_apply_weighting 应对损坏/非 dict 的 metadata 回退到空字典。"""
-    from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import (
+    from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import (
         HybridRetriever,
     )
-    from astrbot_plugin_livingmemory.core.retrieval.rrf_fusion import FusedResult
+    from astrbot_plugin_azurememory.core.retrieval.rrf_fusion import FusedResult
 
     now = time.time()
     fused = [
@@ -961,7 +961,7 @@ def test_weighting_metadata_corrupted():
 
 def test_weighting_non_numeric_numeric_metadata_no_crash():
     """Legacy string metadata values should fall back instead of breaking search."""
-    from astrbot_plugin_livingmemory.core.retrieval.rrf_fusion import FusedResult
+    from astrbot_plugin_azurememory.core.retrieval.rrf_fusion import FusedResult
 
     now = time.time()
     fused = [
@@ -1211,17 +1211,17 @@ async def test_delete_memory_bm25_fails_no_rollback_needed():
 
 def test_add_custom_words_normal():
     """正常路径：jieba 可用时，custom_words 应包含添加的词。"""
-    from astrbot_plugin_livingmemory.core.processors.text_processor import (
+    from astrbot_plugin_azurememory.core.processors.text_processor import (
         JIEBA_AVAILABLE,
         JIEBA_RUNTIME_DISABLED,
         TextProcessor,
     )
 
     processor = TextProcessor()
-    processor.add_custom_words(["AstrBot", "LivingMemory"])
+    processor.add_custom_words(["AstrBot", "Azure Memory"])
 
     assert "AstrBot" in processor.custom_words
-    assert "LivingMemory" in processor.custom_words
+    assert "Azure Memory" in processor.custom_words
     if JIEBA_AVAILABLE:
         assert JIEBA_RUNTIME_DISABLED is False
 
@@ -1233,7 +1233,7 @@ def test_text_processor_and_manager_share_default_stopwords():
 
 def test_add_custom_words_jieba_unavailable():
     """jieba 不可用时，add_custom_words 应发出警告并提前返回。"""
-    from astrbot_plugin_livingmemory.core.processors import text_processor
+    from astrbot_plugin_azurememory.core.processors import text_processor
 
     original = text_processor.JIEBA_AVAILABLE
     text_processor.JIEBA_AVAILABLE = False
@@ -1251,7 +1251,7 @@ def test_add_custom_words_jieba_add_word_fails():
     """单个自定义词添加失败时，应跳过坏词并继续加载后续词。"""
     from unittest.mock import patch
 
-    from astrbot_plugin_livingmemory.core.processors import text_processor
+    from astrbot_plugin_azurememory.core.processors import text_processor
 
     processor = text_processor.TextProcessor()
     original_disabled = text_processor.JIEBA_RUNTIME_DISABLED
@@ -1424,7 +1424,7 @@ async def test_bm25_read_connection_is_reused_until_closed(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):
     """开启 cache_reads 后查询复用同一条连接，close 之后可重新建立。"""
-    import astrbot_plugin_livingmemory.core.retrieval.bm25_retriever as bm25_mod
+    import astrbot_plugin_azurememory.core.retrieval.bm25_retriever as bm25_mod
 
     db_path = str(tmp_path / "bm25_reuse.db")
     retriever = BM25Retriever(db_path, TextProcessor(), cache_reads=True)
@@ -1491,7 +1491,7 @@ def test_graph_handler_imports_networkx_lazily(monkeypatch: pytest.MonkeyPatch):
     import sys
 
     graph_handler = importlib.import_module(
-        "astrbot_plugin_livingmemory.core.page_api_modules.graph_handler"
+        "astrbot_plugin_azurememory.core.page_api_modules.graph_handler"
     )
 
     evicted = {
@@ -1647,7 +1647,7 @@ async def test_dual_route_omits_missing_vector_scores_from_score_breakdown(
         assert "document_vector_score" not in breakdown
         assert "graph_vector_score" not in breakdown
 
-    from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
+    from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
 
     engine = MemoryEngine(
         db_path=str(tmp_path / "filter_policy.db"),
@@ -1704,7 +1704,7 @@ def test_hybrid_mmr_deduplicates_chinese_sentences_without_spaces():
 async def test_cached_read_connection_is_opened_once_under_concurrency(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    from astrbot_plugin_livingmemory.storage import sqlite_connection
+    from astrbot_plugin_azurememory.storage import sqlite_connection
 
     real_open = sqlite_connection.open_connection
     open_calls = 0
@@ -1716,7 +1716,7 @@ async def test_cached_read_connection_is_opened_once_under_concurrency(
         return await real_open(db_path, **kwargs)
 
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.retrieval.bm25_retriever.open_connection",
+        "astrbot_plugin_azurememory.core.retrieval.bm25_retriever.open_connection",
         counting_open,
     )
     retriever = BM25Retriever(

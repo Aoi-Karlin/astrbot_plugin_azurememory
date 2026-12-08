@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import pytest
 import pytest_asyncio
 
-import astrbot_plugin_livingmemory.main as plugin_main
+import astrbot_plugin_azurememory.main as plugin_main
 from astrbot.api.platform import MessageType
 from astrbot.core.provider.entities import LLMResponse, ProviderMeta
 from astrbot.core.provider.provider import Provider
@@ -148,7 +148,7 @@ async def _boot_plugin(monkeypatch, tmp_path, config: dict | None = None):
         plugin_main.StarTools, "get_data_dir", lambda _name: str(tmp_path)
     )
     host = _HostContext(_DeterministicEmbeddingProvider(), _FakeChatProvider())
-    plugin = plugin_main.LivingMemoryPlugin(
+    plugin = plugin_main.AzureMemoryPlugin(
         host, dict(CONFIG) if config is None else config
     )
 
@@ -177,7 +177,7 @@ async def plugin(monkeypatch, tmp_path):
 async def test_boot_registers_page_routes_and_agent_tools(plugin):
     _, host = plugin
 
-    assert any(path.startswith("/astrbot_plugin_livingmemory/page/") for path in host.web_apis)
+    assert any(path.startswith("/astrbot_plugin_azurememory/page/") for path in host.web_apis)
     assert [tool.name for tool in host.llm_tools] == [
         "recall_long_term_memory",
         "memorize_long_term_memory",
@@ -343,7 +343,7 @@ async def test_webui_command_points_to_the_dashboard(plugin):
     reply = (await _collect(plugin.webui(_Event())))[-1]
 
     assert "WebUI" in reply
-    assert "LivingMemory" in reply
+    assert "Azure Memory" in reply
 
 
 @pytest.mark.asyncio
@@ -483,7 +483,7 @@ async def test_webui_settings_save_reloads_runtime_config_without_error(
     config = _SaveableConfig({**CONFIG, "graph_memory": {"enabled": True}})
     plugin, host = await _boot_plugin(monkeypatch, tmp_path, config)
     try:
-        handler, _methods = host.web_apis["/astrbot_plugin_livingmemory/page/config/update"]
+        handler, _methods = host.web_apis["/astrbot_plugin_azurememory/page/config/update"]
         app = Quart(__name__)
         payload = {
             "values": {
@@ -494,7 +494,7 @@ async def test_webui_settings_save_reloads_runtime_config_without_error(
             }
         }
         async with app.test_request_context(
-            "/astrbot_plugin_livingmemory/page/config/update",
+            "/astrbot_plugin_azurememory/page/config/update",
             method="POST",
             json=payload,
         ):
@@ -533,10 +533,10 @@ async def test_page_routes_return_not_ready_error_before_providers_arrive(
     empty_host = _HostContext(None, None)
     empty_host.get_all_embedding_providers = lambda: []
     empty_host.get_all_providers = lambda: []
-    plugin = plugin_main.LivingMemoryPlugin(empty_host, dict(CONFIG))
+    plugin = plugin_main.AzureMemoryPlugin(empty_host, dict(CONFIG))
     try:
         await asyncio.sleep(0)
-        stats_handler, _ = empty_host.web_apis["/astrbot_plugin_livingmemory/page/stats"]
+        stats_handler, _ = empty_host.web_apis["/astrbot_plugin_azurememory/page/stats"]
         async with Quart(__name__).test_request_context("/"):
             response = await stats_handler()
         assert response["status"] == "error"

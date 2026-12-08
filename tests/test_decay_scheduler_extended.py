@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from unittest.mock import AsyncMock, Mock
 
 import pytest
-from astrbot_plugin_livingmemory.core.schedulers.decay_scheduler import DecayScheduler
+from astrbot_plugin_azurememory.core.schedulers.decay_scheduler import DecayScheduler
 
 
 @pytest.fixture

@@ -14,15 +14,15 @@ import pytest
 import pytest_asyncio
 from astrbot.core.db.vec_db.faiss_impl.vec_db import FaissVecDB
 from astrbot.core.provider.provider import EmbeddingProvider
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.event_handler_modules.memory_reflection import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.event_handler_modules.memory_reflection import (
     MemoryReflection,
 )
-from astrbot_plugin_livingmemory.core.event_handler_modules.message_utils import (
+from astrbot_plugin_azurememory.core.event_handler_modules.message_utils import (
     MessageUtils,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
 
 from tests.real_engine_support import HostContext
 

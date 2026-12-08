@@ -8,8 +8,8 @@ import urllib.error
 import urllib.request
 
 import pytest
-from astrbot_plugin_livingmemory.core.external_api import ExternalResponse
-from astrbot_plugin_livingmemory.core.external_api_server import (
+from astrbot_plugin_azurememory.core.external_api import ExternalResponse
+from astrbot_plugin_azurememory.core.external_api_server import (
     API_PATH_PREFIX,
     ExternalApiServer,
 )

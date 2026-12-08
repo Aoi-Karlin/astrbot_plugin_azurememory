@@ -1,5 +1,5 @@
 """
-数据模型定义 - LivingMemory 插件重构
+数据模型定义 - Azure Memory 插件重构
 包含 Message、Session、MemoryEvent 三个核心数据模型
 """
 

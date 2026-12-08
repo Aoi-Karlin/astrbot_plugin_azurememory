@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 
 import pytest
-from astrbot_plugin_livingmemory.core.models.conversation_models import Message
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.core.models.conversation_models import Message
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
 
 
 @pytest.mark.asyncio

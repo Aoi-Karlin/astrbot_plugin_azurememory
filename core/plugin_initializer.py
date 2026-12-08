@@ -102,7 +102,7 @@ class PluginInitializer(InitializerFaissMixin):
             if self._initialization_complete or self._initialization_failed:
                 return self._initialization_complete
 
-        logger.info("LivingMemory 插件开始后台初始化...")
+        logger.info("Azure Memory 插件开始后台初始化...")
 
         # 0. 初始化 PromptManager（尽早初始化，供后续组件使用）
         try:
@@ -136,7 +136,7 @@ class PluginInitializer(InitializerFaissMixin):
             return True
 
         except Exception as e:
-            logger.error(f"LivingMemory 插件初始化失败: {e}", exc_info=True)
+            logger.error(f"Azure Memory 插件初始化失败: {e}", exc_info=True)
             self._initialization_error = str(e)
             # 清理半初始化资源并交由后台重试，避免瞬态错误永久禁用插件。
             await self._teardown_partial_init()
@@ -448,7 +448,7 @@ class PluginInitializer(InitializerFaissMixin):
             await self._init_index_and_scheduling(storage)
 
             self._initialization_complete = True
-            logger.info("LivingMemory 插件初始化成功。")
+            logger.info("Azure Memory 插件初始化成功。")
         except Exception as e:
             logger.error(f"完整初始化流程失败: {e}", exc_info=True)
             raise InitializationError(f"初始化失败: {e}") from e
@@ -565,6 +565,14 @@ class PluginInitializer(InitializerFaissMixin):
         )
         graph_memory_enabled = storage["graph_memory_enabled"]
         get = self.config_manager.get
+        astator_db_path = str(get("astator_route.db_path", "") or "") or str(
+            Path(storage["data_dir"]).parent
+            / "astrbot_plugin_astator"
+            / "astator.db"
+        )
+        astator_enabled = bool(get("astator_route.enabled", True)) and Path(
+            astator_db_path
+        ).is_file()
         return {
             "graph_document_path": str(storage["graph_doc_path"])
             if graph_memory_enabled
@@ -591,6 +599,30 @@ class PluginInitializer(InitializerFaissMixin):
             "min_similarity_for_retrieval": get(
                 "recall_engine.min_similarity_for_retrieval", 0.0
             ),
+            "astator_route": {
+                "enabled": astator_enabled,
+                "db_path": astator_db_path,
+                "scope_key": get("astator_route.scope_key", "g"),
+                "max_items": get("astator_route.max_items", 3),
+                "max_age_days": get("astator_route.max_age_days", 180),
+                "cache_ttl_seconds": get("astator_route.cache_ttl_seconds", 60),
+                "document_route_weight": get(
+                    "astator_route.document_route_weight", 0.55
+                ),
+                "graph_route_weight": get("astator_route.graph_route_weight", 0.30),
+                "astator_route_weight": get(
+                    "astator_route.astator_route_weight", 0.15
+                ),
+            },
+            "memory_relations": {
+                "enabled": get("memory_relations.enabled", False),
+                "max_candidates": get("memory_relations.max_candidates", 8),
+                "auto_supersede_confidence": get(
+                    "memory_relations.auto_supersede_confidence", 0.8
+                ),
+                "belief_alpha": get("memory_relations.belief_alpha", 0.2),
+                "belief_beta": get("memory_relations.belief_beta", 0.2),
+            },
             "recent_memory_count": get("recall_engine.recent_memory_count", 0),
             "recent_memory_max_age_hours": get(
                 "recall_engine.recent_memory_max_age_hours", 72
@@ -629,8 +661,16 @@ class PluginInitializer(InitializerFaissMixin):
             "channel_min_user_slots": get("channel_memory.min_user_slots", 1),
             "channel_min_channel_slots": get("channel_memory.min_channel_slots", 1),
             "channel_include_archived": get("channel_memory.include_archived", False),
-            "document_route_weight": get("graph_memory.document_route_weight", 0.65),
-            "graph_route_weight": get("graph_memory.graph_route_weight", 0.35),
+            "document_route_weight": (
+                get("astator_route.document_route_weight", 0.55)
+                if astator_enabled
+                else get("graph_memory.document_route_weight", 0.65)
+            ),
+            "graph_route_weight": (
+                get("astator_route.graph_route_weight", 0.30)
+                if astator_enabled
+                else get("graph_memory.graph_route_weight", 0.35)
+            ),
             "cross_route_bonus": get("graph_memory.cross_route_bonus", 0.08),
             "graph_expansion_limit": get("graph_memory.expansion_limit", 24),
             "graph_expansion_hops": get("graph_memory.expansion_hops", 1),

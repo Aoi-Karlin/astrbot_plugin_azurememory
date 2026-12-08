@@ -11,16 +11,16 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from astrbot_plugin_livingmemory.core.base.config_validator import (
-    LivingMemoryConfig,
+from astrbot_plugin_azurememory.core.base.config_validator import (
+    AzureMemoryConfig,
     TraceSettings,
 )
-from astrbot_plugin_livingmemory.core.event_handler_modules.memory_recall import (
+from astrbot_plugin_azurememory.core.event_handler_modules.memory_recall import (
     MemoryRecall,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridResult
-from astrbot_plugin_livingmemory.core.retrieval.recall_trace import (
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridResult
+from astrbot_plugin_azurememory.core.retrieval.recall_trace import (
     DEFAULT_TRACE_SETTINGS,
     RecallTraceRecorder,
     hash_query,
@@ -438,8 +438,8 @@ async def test_recall_disabled_recorder_records_nothing(tmp_path) -> None:
 @pytest.mark.asyncio
 async def test_injection_is_recorded_in_the_trace(tmp_path, monkeypatch):
     """自动注入后，追踪里记录了注入的条数与字符数。"""
-    from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-    from astrbot_plugin_livingmemory.core.event_handler import EventHandler
+    from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+    from astrbot_plugin_azurememory.core.event_handler import EventHandler
     from tests.real_engine_support import (
         HostContext,
         close_engine,
@@ -457,10 +457,10 @@ async def test_injection_is_recorded_in_the_trace(tmp_path, monkeypatch):
         await engine.add_memory(
             "用户喜欢燕麦拿铁", session_id="test:private:sid-1", persona_id=None
         )
-        from astrbot_plugin_livingmemory.core.managers.conversation_manager import (
+        from astrbot_plugin_azurememory.core.managers.conversation_manager import (
             ConversationManager,
         )
-        from astrbot_plugin_livingmemory.storage.conversation_store import (
+        from astrbot_plugin_azurememory.storage.conversation_store import (
             ConversationStore,
         )
 
@@ -545,7 +545,7 @@ def test_trace_settings_defaults_and_config_registration() -> None:
     assert settings.max_file_mb == 10
     assert settings.retention_days == 7
 
-    config = LivingMemoryConfig()
+    config = AzureMemoryConfig()
     assert config.trace_settings == settings
 
 
@@ -616,10 +616,10 @@ def test_persistence_uses_background_task_in_running_loop(tmp_path: Path) -> Non
 
 @pytest.mark.asyncio
 async def test_dual_route_reports_route_details_in_diagnostics() -> None:
-    from astrbot_plugin_livingmemory.core.retrieval.dual_route_retriever import (
+    from astrbot_plugin_azurememory.core.retrieval.dual_route_retriever import (
         DualRouteRetriever,
     )
-    from astrbot_plugin_livingmemory.core.retrieval.graph_retriever import (
+    from astrbot_plugin_azurememory.core.retrieval.graph_retriever import (
         GraphResult,
     )
 

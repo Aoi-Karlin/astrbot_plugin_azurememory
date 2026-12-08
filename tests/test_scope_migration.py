@@ -14,7 +14,7 @@ import sqlite3
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.managers.scope_migrator import (
+from astrbot_plugin_azurememory.core.managers.scope_migrator import (
     ScopeMigrator,
 )
 

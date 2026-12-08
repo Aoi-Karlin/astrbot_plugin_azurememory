@@ -15,7 +15,7 @@ import pytest_asyncio
 
 from astrbot.api.provider import LLMResponse
 from astrbot.core.message.components import Plain
-from astrbot_plugin_livingmemory.core.models.conversation_models import Message
+from astrbot_plugin_azurememory.core.models.conversation_models import Message
 
 from tests.real_engine_support import (
     HostContext,

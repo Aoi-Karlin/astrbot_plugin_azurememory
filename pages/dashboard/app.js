@@ -1,5 +1,5 @@
 /**
- * LivingMemory Dashboard - 主入口
+ * Azure Memory Dashboard - 主入口
  * 使用模块化架构，保持主文件简洁清晰
  */
 

@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.managers.conversation_manager import (
+from astrbot_plugin_azurememory.core.managers.conversation_manager import (
     ConversationManager,
 )
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
 
 from astrbot.api.platform import MessageType
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.managers.backup_manager import (
+from astrbot_plugin_azurememory.core.managers.backup_manager import (
     _BACKUP_INFO_FILE,
     PLUGIN_VERSION,
     BackupManager,

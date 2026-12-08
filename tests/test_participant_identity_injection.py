@@ -1,6 +1,6 @@
 """Issue #388 回归：注入文本使用参与者稳定身份区分同名与改名用户。"""
 
-from astrbot_plugin_livingmemory.core.utils import format_memories_for_injection
+from astrbot_plugin_azurememory.core.utils import format_memories_for_injection
 
 
 def _identity(

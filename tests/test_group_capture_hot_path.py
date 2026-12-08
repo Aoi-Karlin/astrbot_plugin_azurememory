@@ -5,15 +5,15 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-import astrbot_plugin_livingmemory.storage.conversation_store as conv_store_mod
-from astrbot_plugin_livingmemory.core.event_handler_modules.message_utils import (
+import astrbot_plugin_azurememory.storage.conversation_store as conv_store_mod
+from astrbot_plugin_azurememory.core.event_handler_modules.message_utils import (
     MessageUtils,
 )
-from astrbot_plugin_livingmemory.core.managers.conversation_manager import (
+from astrbot_plugin_azurememory.core.managers.conversation_manager import (
     ConversationManager,
 )
-from astrbot_plugin_livingmemory.core.models.conversation_models import Message
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.core.models.conversation_models import Message
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
 
 
 @pytest.mark.asyncio

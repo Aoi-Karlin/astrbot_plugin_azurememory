@@ -261,7 +261,7 @@ class TextProcessor:
 
         Examples:
             >>> processor = TextProcessor()
-            >>> processor.add_custom_words(["LivingMemory", "AstrBot"])
+            >>> processor.add_custom_words(["Azure Memory", "AstrBot"])
         """
         clean_words = [word for word in words if isinstance(word, str) and word.strip()]
         if self.tokenizer == "builtin":
@@ -509,7 +509,7 @@ def create_text_processor(
     Examples:
         >>> processor = create_text_processor(
         ...     stopwords_path="data/stopwords.txt",
-        ...     custom_words=["LivingMemory", "AstrBot"],
+        ...     custom_words=["Azure Memory", "AstrBot"],
         ...     additional_stopwords=["测试", "示例"]
         ... )
     """

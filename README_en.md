@@ -2,13 +2,13 @@
   <a href="README.md">中文</a> · <strong>English</strong> · <a href="README_ru.md">Русский</a>
 </p>
 
-![LivingMemory: long-term memory connecting preferences, people, plans and context](docs/public/images/livingmemory-cover.svg)
+![Azure Memory: long-term memory connecting preferences, people, plans and context](docs/public/images/livingmemory-cover.svg)
 
 <p align="center">
-  <a href="https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/"><strong>Documentation</strong></a> ·
-  <a href="https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/webui"><strong>Dashboard</strong></a> ·
-  <a href="https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/releases"><strong>Downloads</strong></a> ·
-  <a href="https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues"><strong>Issues</strong></a>
+  <a href="https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/"><strong>Documentation</strong></a> ·
+  <a href="https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/webui"><strong>Dashboard</strong></a> ·
+  <a href="https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/releases"><strong>Downloads</strong></a> ·
+  <a href="https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues"><strong>Issues</strong></a>
 </p>
 
 <p align="center">
@@ -19,11 +19,11 @@
 
 ## Keep what matters from a conversation
 
-LivingMemory gives AstrBot a durable store of preferences, relationships, project progress and past agreements. It summarizes conversations, recalls relevant context through keywords, vectors and a graph, and manages memory through archiving, decay and access reinforcement.
+Azure Memory gives AstrBot a durable store of preferences, relationships, project progress and past agreements. It summarizes conversations, recalls relevant context through keywords, vectors and a graph, and manages memory through archiving, decay and access reinforcement.
 
 > **Latest stable: 2.10.0**<br>
 > Fixes recall noise and retention policy, cuts summary and injection cost, and adds data diagnostics and quality regression gates.<br>
-> [Download 2.10.0](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/releases/tag/2.10.0) · [Releases and upgrades](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/releases) · [Earlier releases](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/releases)
+> [Download 2.10.0](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/releases/tag/2.10.0) · [Releases and upgrades](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/releases) · [Earlier releases](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/releases)
 
 ## From remembering to recalling
 
@@ -40,21 +40,21 @@ Every style supports light, dark and automatic modes. Switch from “Appearance�
 
 The 3D graph has an independent warm-lit scene with rotation, zoom, node focus and associated memories. GPU batches render large sets of nodes and relationships.
 
-[Explore themes and workflows →](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/webui)
+[Explore themes and workflows →](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/webui)
 
 ## Get started
 
-1. Install from the AstrBot plugin marketplace, or place the selected version under `data/plugins/astrbot_plugin_livingmemory`.
-2. Create and enable an Embedding Provider in AstrBot's Model Providers → Embedding page first (the free `BAAI/bge-m3` setup is documented [here](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/guide/embedding-model)), then reload AstrBot and fill in its ID plus the LLM provider in LivingMemory. Leaving the embedding field empty only falls back to the first available provider, which can pick the wrong model or break vector/graph index initialization.
-3. Open `Plugins → LivingMemory → Views → dashboard` (`Pages` in older AstrBot releases). Plugin views require **AstrBot 4.24.2 or later**.
+1. Install from the AstrBot plugin marketplace, or place the selected version under `data/plugins/astrbot_plugin_azurememory`.
+2. Create and enable an Embedding Provider in AstrBot's Model Providers → Embedding page first (the free `BAAI/bge-m3` setup is documented [here](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/guide/embedding-model)), then reload AstrBot and fill in its ID plus the LLM provider in Azure Memory. Leaving the embedding field empty only falls back to the first available provider, which can pick the wrong model or break vector/graph index initialization.
+3. Open `Plugins → Azure Memory → Views → dashboard` (`Pages` in older AstrBot releases). Plugin views require **AstrBot 4.24.2 or later**.
 
-For the beta, download the specific tag above and follow [installation and rollback steps](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/releases). Back up existing plugin data and configuration before upgrading.
+For the beta, download the specific tag above and follow [installation and rollback steps](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/releases). Back up existing plugin data and configuration before upgrading.
 
 After a few conversation turns, use `/lmem status`, `/lmem summarize` and `/lmem search your keywords` to check the pipeline.
 
 ## Free embedding model
 
-LivingMemory's semantic recall depends on an Embedding Provider. The free `BAAI/bge-m3` model from SiliconFlow (1024 dimensions) is recommended. In AstrBot's Model Providers → Embedding → Add Model Provider → OpenAI Embedding flow, enter:
+Azure Memory's semantic recall depends on an Embedding Provider. The free `BAAI/bge-m3` model from SiliconFlow (1024 dimensions) is recommended. In AstrBot's Model Providers → Embedding → Add Model Provider → OpenAI Embedding flow, enter:
 
 - Provider ID: keep the value generated by AstrBot, such as `openai_embedding`
 - API Base URL: `https://api.siliconflow.cn/v1`
@@ -62,13 +62,13 @@ LivingMemory's semantic recall depends on an Embedding Provider. The free `BAAI/
 - Embedding Model: `BAAI/bge-m3`
 - Embedding Dimensions: `1024`
 
-Save and test the provider, then set `provider_settings.embedding_provider_id` in LivingMemory to that Provider ID. The model ID and Provider ID are different; see [Embedding Models and BGE-M3](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/guide/embedding-model) for the full guide.
+Save and test the provider, then set `provider_settings.embedding_provider_id` in Azure Memory to that Provider ID. The model ID and Provider ID are different; see [Embedding Models and BGE-M3](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/guide/embedding-model) for the full guide.
 
 ## Keep exploring
 
-[Quick start](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/guide/getting-started) · [Configuration](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/configuration) · [Commands](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/commands) · [Architecture](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/architecture) · [Changelog](CHANGELOG.md)
+[Quick start](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/guide/getting-started) · [Configuration](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/configuration) · [Commands](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/commands) · [Architecture](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/architecture) · [Changelog](CHANGELOG.md)
 
-Upgrading from v1.4.0–v1.4.2? Read the [backup and migration guide](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_livingmemory/en/configuration#backup-migration-and-cleanup) first.
+Upgrading from v1.4.0–v1.4.2? Read the [backup and migration guide](https://lxfight-s-astrbot-plugins.github.io/astrbot_plugin_azurememory/en/configuration#backup-migration-and-cleanup) first.
 
 ---
 

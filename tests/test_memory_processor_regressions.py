@@ -7,12 +7,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.models.conversation_models import Message
-from astrbot_plugin_livingmemory.core.processors import (
+from astrbot_plugin_azurememory.core.models.conversation_models import Message
+from astrbot_plugin_azurememory.core.processors import (
     memory_processor as processor_module,
 )
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
-from astrbot_plugin_livingmemory.core.prompts import prompt_manager
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.core.prompts import prompt_manager
 
 
 @pytest.fixture
@@ -65,7 +65,7 @@ def test_repair_only_escapes_controls_inside_strings(processor):
 
 def test_repairable_json_still_parses_end_to_end():
     """可修复的 JSON 仍应正常解析，不会被当作解析失败。"""
-    from astrbot_plugin_livingmemory.core.processors.memory_processor_parse import (
+    from astrbot_plugin_azurememory.core.processors.memory_processor_parse import (
         parse_llm_response,
     )
 
@@ -155,3 +155,17 @@ def test_system_prompt_fallbacks_are_static():
     ) == (
         MemoryProcessor._build_enhanced_prompt_fallback(base, "专业助手", "2026-10-02")
     )
+
+
+def test_response_with_trailing_json_object_is_accepted():
+    """模型在完整 JSON 后追加第二个对象时不应丢失整条记忆。"""
+    from astrbot_plugin_azurememory.core.processors.memory_processor_parse import (
+        parse_llm_response,
+    )
+
+    data = parse_llm_response(
+        '{"summary": "末尾有多余对象", "key_facts": ["事实"], "importance": 0.5}'
+        '{"unexpected": true}',
+        is_group_chat=False,
+    )
+    assert data["summary"] == "末尾有多余对象"

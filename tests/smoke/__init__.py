@@ -1,1 +1,1 @@
-"""Smoke tests for LivingMemory critical flows."""
+"""Smoke tests for Azure Memory critical flows."""

@@ -11,13 +11,13 @@ from types import SimpleNamespace
 import aiosqlite
 import pytest
 
-from astrbot_plugin_livingmemory.core.managers.backup_manager import (
+from astrbot_plugin_azurememory.core.managers.backup_manager import (
     PLUGIN_VERSION,
     BackupManager,
 )
-from astrbot_plugin_livingmemory.storage import sqlite_connection as sqlite_conn_mod
-from astrbot_plugin_livingmemory.storage.db_migration import DBMigration
-from astrbot_plugin_livingmemory.storage.sqlite_connection import backup_sqlite_file
+from astrbot_plugin_azurememory.storage import sqlite_connection as sqlite_conn_mod
+from astrbot_plugin_azurememory.storage.db_migration import DBMigration
+from astrbot_plugin_azurememory.storage.sqlite_connection import backup_sqlite_file
 
 
 def test_backup_manager_uses_compact_sqlite_snapshots_without_wal(tmp_path: Path):

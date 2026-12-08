@@ -7,12 +7,12 @@ import pytest
 import pytest_asyncio
 from astrbot.api.platform import MessageType
 
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.models.memory_atom import AtomStatus, MemoryAtom
-from astrbot_plugin_livingmemory.core.tools.memory_agentic_search_tool import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.models.memory_atom import AtomStatus, MemoryAtom
+from astrbot_plugin_azurememory.core.tools.memory_agentic_search_tool import (
     AgenticMemorySearchTool,
 )
-from astrbot_plugin_livingmemory.core.tools.memory_read_tool import MemoryReadTool
+from astrbot_plugin_azurememory.core.tools.memory_read_tool import MemoryReadTool
 from tests.test_agentic_engine_retrieval import _identities, _make_engine
 
 
@@ -99,7 +99,7 @@ def _patched_host_sp():
 
     sp_mock = Mock()
     sp_mock.get_async = AsyncMock(return_value={})
-    return patch("astrbot_plugin_livingmemory.core.utils.sp", sp_mock)
+    return patch("astrbot_plugin_azurememory.core.utils.sp", sp_mock)
 
 
 @pytest_asyncio.fixture
@@ -476,7 +476,7 @@ class TestMemoryReadTool:
         _, read = _tools(engine, config=config)
 
         # 收窄单次返回预算到 1500 字符，模拟截断
-        from astrbot_plugin_livingmemory.core.tools.agentic_recall_budget import (
+        from astrbot_plugin_azurememory.core.tools.agentic_recall_budget import (
             get_or_create_budget,
         )
 
@@ -519,7 +519,7 @@ class TestMemoryReadTool:
             ],
         )
         _, read = _tools(engine, config=config)
-        from astrbot_plugin_livingmemory.core.tools.agentic_recall_budget import (
+        from astrbot_plugin_azurememory.core.tools.agentic_recall_budget import (
             get_or_create_budget,
         )
 
@@ -686,7 +686,7 @@ class TestAgenticIntegrationChain:
 
 
 def test_parse_time_bound_pre_1970_date_raises_value_error(monkeypatch) -> None:
-    from astrbot_plugin_livingmemory.core.tools import agentic_recall_common
+    from astrbot_plugin_azurememory.core.tools import agentic_recall_common
 
     real_datetime = agentic_recall_common.datetime
 

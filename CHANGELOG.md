@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.15.1-azure.2
+
+- 新增「认知层」WebUI 页：原始记忆标签、关系边、信念三层可视化
+- 新增 Page API `page/cognition/memory`、`page/cognition/relations`
+
+## 2.15.1-azure.1（Fork）
+
+- 基于 LivingMemory 2.15.1 重建 Azure Memory fork
+- 恢复 Astator 第三路关系通道与条件召回评审 gate
+- 新增 typed memory relations：8 种关系、关系边、SUPERSEDES 才自动弃用、DUPLICATES 合并
+- 新增 memory_beliefs 认知层与 prediction_error，保留原始 evidence
+
 所有重要的更改都会记录在此文件中。
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
@@ -9,21 +21,21 @@
 
 ## [2.15.1] - 2026-11-29
 
-2.15.1 为稳定性与可靠性补丁版本，集中修复 SQLite 连接泄漏、语义聚类整合在 `faiss.IndexIDMap` 上静默失效、记忆注入时间戳与脏 `importance` 异常、图谱检索写入顺序依赖、WebUI 配置热重载失败与筛选重置丢包、旧版未知 `atom_type` 清空 atoms 检索路由以及 Beta 证据深读频道作用域未对齐等问题，并完成残留白盒测试的黑盒化清理。[#493](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/493) [#495](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/495) [#497](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/497) [#501](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/501) [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/504)
+2.15.1 为稳定性与可靠性补丁版本，集中修复 SQLite 连接泄漏、语义聚类整合在 `faiss.IndexIDMap` 上静默失效、记忆注入时间戳与脏 `importance` 异常、图谱检索写入顺序依赖、WebUI 配置热重载失败与筛选重置丢包、旧版未知 `atom_type` 清空 atoms 检索路由以及 Beta 证据深读频道作用域未对齐等问题，并完成残留白盒测试的黑盒化清理。[#493](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/493) [#495](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/495) [#497](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/497) [#501](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/501) [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/504)
 
 ### 修复
 
-- **SQLite 连接初始化异常关闭与诊断提示**（[#498](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/498) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/504)）：`open_connection()` 执行 PRAGMA 失败时捕获异常并立即关闭连接，避免句柄、工作线程与旧 `-wal` 世代泄漏导致整库出现 `file is not a database`；日志补充 `sqlite_errorcode` / `sqlite_errorname`；`/lmem diag compact` 四语种完成提示补充建议重载插件刷新长连接。
-- **语义聚类整合兼容 `faiss.IndexIDMap` 与防重入保护**（[#499](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/499) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/504)）：`VectorRetriever.find_similar_pairs()` 在 `index.reconstruct(doc_id)` 未实现时通过 `id_map` 与 `faiss.downcast_index(index.index).reconstruct(pos)` 读取真实向量，全失败时输出 `WARNING`；`MemoryConsolidationManager.run_consolidation()` 增加非阻塞防重入锁避免连点重复合并，并为语义聚类增加按相似度优先与默认单组 12 条上限。
-- **记忆注入时间戳范围校验与脏数值容错**（[#502](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/502) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/504)）：`format_memories_for_injection()` 拒绝布尔值/占位符时间戳（不再渲染 `1970-01-01`）、自动折算毫秒/微秒时间戳；注入与召回调试日志均对 `importance` 与 `score` 做安全浮点钳制，避免字符串或 `None` 导致整条记忆被静默跳过。
-- **图谱检索消除物理写入顺序依赖**（[#451](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/451) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/504)）：`storage/graph_store_read.py` 各检索与扩展查询及 `GraphKeywordRetriever` 同分决胜统一改用 `source_memory_id` / `content` / `node_key` 等稳定业务键，不再依赖物理自增 ID。
-- **WebUI 配置保存热重载与筛选草稿保留**（[#494](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/494) / [#495](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/495) / [#501](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/501) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/504)）：`reload_runtime_config()` 复用初始化阶段保存的 `self._storage` 映射，修正 `ConversationManager.identity_aliases` 刷新与 `HybridRetriever` / `DualRouteRetriever` / `GraphKeywordRetriever` 属性名对齐；Dashboard 设置页保存时合并隐藏草稿并做增量提交，修复「仅显示已修改」下恢复默认或搜索筛选后保存丢值。
-- **旧版未知 `atom_type` 兼容降级与 Rerank 超时日志**（[#496](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/496) / [#497](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/497) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/504)）：`AtomStore` 读/强化路径遇到历史未知类型（如 `rule`）降级为 `AtomType.UNKNOWN` 并去重告警，避免清空整条 atoms 检索路由；`hybrid_retriever` 单独捕获 `asyncio.TimeoutError` 输出耗时与超时配置。
-- **Beta 证据读取对齐频道作用域与零命中调试日志**（[#493](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/493) / [#442](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/442) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/504)）：`read_memory_evidence` 与内联原文展开复用与检索一致的 `merge_memory_scopes` 可见性并集，支持读取群频道记忆与兼容旧用户作用域；存在作用域/适配器/人格过滤且召回 0 命中时输出 debug 诊断日志。
+- **SQLite 连接初始化异常关闭与诊断提示**（[#498](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/498) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/504)）：`open_connection()` 执行 PRAGMA 失败时捕获异常并立即关闭连接，避免句柄、工作线程与旧 `-wal` 世代泄漏导致整库出现 `file is not a database`；日志补充 `sqlite_errorcode` / `sqlite_errorname`；`/lmem diag compact` 四语种完成提示补充建议重载插件刷新长连接。
+- **语义聚类整合兼容 `faiss.IndexIDMap` 与防重入保护**（[#499](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/499) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/504)）：`VectorRetriever.find_similar_pairs()` 在 `index.reconstruct(doc_id)` 未实现时通过 `id_map` 与 `faiss.downcast_index(index.index).reconstruct(pos)` 读取真实向量，全失败时输出 `WARNING`；`MemoryConsolidationManager.run_consolidation()` 增加非阻塞防重入锁避免连点重复合并，并为语义聚类增加按相似度优先与默认单组 12 条上限。
+- **记忆注入时间戳范围校验与脏数值容错**（[#502](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/502) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/504)）：`format_memories_for_injection()` 拒绝布尔值/占位符时间戳（不再渲染 `1970-01-01`）、自动折算毫秒/微秒时间戳；注入与召回调试日志均对 `importance` 与 `score` 做安全浮点钳制，避免字符串或 `None` 导致整条记忆被静默跳过。
+- **图谱检索消除物理写入顺序依赖**（[#451](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/451) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/504)）：`storage/graph_store_read.py` 各检索与扩展查询及 `GraphKeywordRetriever` 同分决胜统一改用 `source_memory_id` / `content` / `node_key` 等稳定业务键，不再依赖物理自增 ID。
+- **WebUI 配置保存热重载与筛选草稿保留**（[#494](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/494) / [#495](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/495) / [#501](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/501) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/504)）：`reload_runtime_config()` 复用初始化阶段保存的 `self._storage` 映射，修正 `ConversationManager.identity_aliases` 刷新与 `HybridRetriever` / `DualRouteRetriever` / `GraphKeywordRetriever` 属性名对齐；Dashboard 设置页保存时合并隐藏草稿并做增量提交，修复「仅显示已修改」下恢复默认或搜索筛选后保存丢值。
+- **旧版未知 `atom_type` 兼容降级与 Rerank 超时日志**（[#496](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/496) / [#497](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/497) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/504)）：`AtomStore` 读/强化路径遇到历史未知类型（如 `rule`）降级为 `AtomType.UNKNOWN` 并去重告警，避免清空整条 atoms 检索路由；`hybrid_retriever` 单独捕获 `asyncio.TimeoutError` 输出耗时与超时配置。
+- **Beta 证据读取对齐频道作用域与零命中调试日志**（[#493](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/493) / [#442](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/442) / [#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/504)）：`read_memory_evidence` 与内联原文展开复用与检索一致的 `merge_memory_scopes` 可见性并集，支持读取群频道记忆与兼容旧用户作用域；存在作用域/适配器/人格过滤且召回 0 命中时输出 debug 诊断日志。
 
 ### 测试与工程化
 
-- **白盒测试清理与全黑盒回归**（[#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/504)）：清零全仓测试中的 `__new__` 构造，删除 2 个纯 mock 集成测试文件，基于真实 SQLite + FAISS（`IndexIDMap`）重写整合、去重、初始化热重载、工具与调度器测试并补充 2.15.1 全套黑盒回归测试。
+- **白盒测试清理与全黑盒回归**（[#504](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/504)）：清零全仓测试中的 `__new__` 构造，删除 2 个纯 mock 集成测试文件，基于真实 SQLite + FAISS（`IndexIDMap`）重写整合、去重、初始化热重载、工具与调度器测试并补充 2.15.1 全套黑盒回归测试。
 
 ### 验证
 
@@ -31,38 +43,38 @@
 
 ### 行为变化与升级注意
 
-1. 更新到 2.15.1 后重载 LivingMemory 即可生效，无需数据库迁移；如升级后执行 `/lmem diag compact`，完成后建议重载一次插件刷新长连接。
+1. 更新到 2.15.1 后重载 Azure Memory 即可生效，无需数据库迁移；如升级后执行 `/lmem diag compact`，完成后建议重载一次插件刷新长连接。
 
 ## [2.15.0] - 2026-11-23
 
-2.15.0 新增空闲补总结阈值配置、SQLite 三库空闲页回收与 `/lmem diag compact`、孤儿图向量管理员只读预览 `/lmem diag orphans`，并改进事务化备份与群聊捕获热路径并发性能。[#447](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/447) [#449](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/449) [#476](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/476) [#477](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/477) [#491](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/491)
+2.15.0 新增空闲补总结阈值配置、SQLite 三库空闲页回收与 `/lmem diag compact`、孤儿图向量管理员只读预览 `/lmem diag orphans`，并改进事务化备份与群聊捕获热路径并发性能。[#447](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/447) [#449](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/449) [#476](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/476) [#477](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/477) [#491](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/491)
 
 ### 新功能
 
-- **空闲补总结阈值可配置**（[#480](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/480) / [#488](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/488) / [#491](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/491)）：新增 `reflection_engine.idle_summary_minutes`（默认 `60`，范围 `0-1440`），设为 `0` 时关闭空闲补总结并清理历史残留的 `idle_summary_pending` 标记。
-- **三库 SQLite 空闲页回收与压缩**（[#476](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/476)）：新库初始化默认启用 `auto_vacuum=INCREMENTAL`；常规维护按增量回收三库空闲页；`/lmem diag compact` 统一对主库、图文档库、会话库执行 `VACUUM` 转换并在压缩后截断 WAL（切回旧模式需再次执行 `VACUUM`）。
-- **孤儿图向量管理员只读预览**（[#477](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/477)）：新增 `/lmem diag orphans`（别名 `orphan-vectors`）管理员命令，只读对比图向量库与 `graph_entries` 引用并展示候选孤儿数与样例 ID，不自动删除数据。
+- **空闲补总结阈值可配置**（[#480](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/480) / [#488](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/488) / [#491](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/491)）：新增 `reflection_engine.idle_summary_minutes`（默认 `60`，范围 `0-1440`），设为 `0` 时关闭空闲补总结并清理历史残留的 `idle_summary_pending` 标记。
+- **三库 SQLite 空闲页回收与压缩**（[#476](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/476)）：新库初始化默认启用 `auto_vacuum=INCREMENTAL`；常规维护按增量回收三库空闲页；`/lmem diag compact` 统一对主库、图文档库、会话库执行 `VACUUM` 转换并在压缩后截断 WAL（切回旧模式需再次执行 `VACUUM`）。
+- **孤儿图向量管理员只读预览**（[#477](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/477)）：新增 `/lmem diag orphans`（别名 `orphan-vectors`）管理员命令，只读对比图向量库与 `graph_entries` 引用并展示候选孤儿数与样例 ID，不自动删除数据。
 
 ### 优化与修复
 
-- **事务化紧凑 SQLite 备份与升级启动容错**（[#449](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/449)）：统一 `BackupManager` 与迁移备份路径，支持磁盘空间预检、`VACUUM INTO` 失败时回退 `Connection.backup()`、`PRAGMA quick_check` 校验与 staging 原子切换；跳过未初始化的 0 字节 `conversations.db`，备份失败时保留旧备份与版本标记而不阻断插件启动。
-- **群聊捕获热路径与会话缓存并发优化**（[#447](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/447)）：写消息事务内原子返回会话消息数（兼容 SQLite `< 3.35` 回退），减少冗余查库；`ConversationManager` 缓存改为按会话锁保护的就地更新并保证更大 `limit` 查询穿透与结构化内容规范化一致。
+- **事务化紧凑 SQLite 备份与升级启动容错**（[#449](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/449)）：统一 `BackupManager` 与迁移备份路径，支持磁盘空间预检、`VACUUM INTO` 失败时回退 `Connection.backup()`、`PRAGMA quick_check` 校验与 staging 原子切换；跳过未初始化的 0 字节 `conversations.db`，备份失败时保留旧备份与版本标记而不阻断插件启动。
+- **群聊捕获热路径与会话缓存并发优化**（[#447](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/447)）：写消息事务内原子返回会话消息数（兼容 SQLite `< 3.35` 回退），减少冗余查库；`ConversationManager` 缓存改为按会话锁保护的就地更新并保证更大 `limit` 查询穿透与结构化内容规范化一致。
 
 ### 行为变化与升级注意
 
-1. 更新到 2.15.0 后重载 LivingMemory；历史库如需启用增量空闲页回收，可在空闲时段执行一次 `/lmem diag compact`。
+1. 更新到 2.15.0 后重载 Azure Memory；历史库如需启用增量空闲页回收，可在空闲时段执行一次 `/lmem diag compact`。
 
 ## [2.14.3] - 2026-11-23
 
-2.14.3 为稳定性与可用性修复版本，集中解决 Windows 图谱重建日期异常、Dashboard 群聊黑名单保存失效、作用域迁移档案唯一约束冲突、质量闸门误杀以及检索超时配置不生效等问题。[#485](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/485) [#489](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/489)
+2.14.3 为稳定性与可用性修复版本，集中解决 Windows 图谱重建日期异常、Dashboard 群聊黑名单保存失效、作用域迁移档案唯一约束冲突、质量闸门误杀以及检索超时配置不生效等问题。[#485](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/485) [#489](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/489)
 
 ### 修复
 
-- **Windows 1970 年前日期容错**（[#484](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/484) / [#485](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/485)）：`_parse_event_time()` 与 `parse_time_bound()` 捕获 `timestamp()` 在 Windows 上对 1970 年前日期抛出的 `OSError`，避免 `/lmem rebuild-graph` 与时间范围召回中断。
-- **Dashboard 群聊黑名单与脏检查基线**（[#481](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/481)）：修复设置页 `group-list` 字段默认全选、保存时字段丢包及恢复默认按钮无效的问题；同时修复 `fetch()` 中 `_baseline` 始终为 `null` 导致未保存离开提示不生效的缺陷。
-- **作用域迁移 `memory_profiles` 唯一约束冲突**（[#487](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/487)）：迁移 `memory_profiles` 时按 `COALESCE(persona_id, '')` 分组，仅挑选目标作用域尚无同人格档案且每组最新的一条迁移，其余旧档案留在原作用域并计入 `remaining`，同时正确覆盖 `NULL` 与空串碰撞。
-- **记忆总结质量闸门与手动总结重试**（[#483](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/483)）：收紧 `群成员`、`某人`、`有人` 的泛称判定为说话人主语 + 言说动词语境，放行描述性表达（如「群成员碎片」「群成员的昵称」）；拒绝日志输出摘要片段；`/lmem summarize` 遇到质量拒绝时自动重试一次。
-- **检索与重排超时配置生效**（[#482](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/482) / [#486](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/486)）：在 `recall_engine` 分组声明 `retrieval_timeout_seconds`（默认 `10.0`，范围 `0.5–120.0`），补齐 4 语种 i18n 与 Pydantic 校验，并在 `_build_memory_engine_config()` 正确转发给各检索器。
+- **Windows 1970 年前日期容错**（[#484](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/484) / [#485](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/485)）：`_parse_event_time()` 与 `parse_time_bound()` 捕获 `timestamp()` 在 Windows 上对 1970 年前日期抛出的 `OSError`，避免 `/lmem rebuild-graph` 与时间范围召回中断。
+- **Dashboard 群聊黑名单与脏检查基线**（[#481](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/481)）：修复设置页 `group-list` 字段默认全选、保存时字段丢包及恢复默认按钮无效的问题；同时修复 `fetch()` 中 `_baseline` 始终为 `null` 导致未保存离开提示不生效的缺陷。
+- **作用域迁移 `memory_profiles` 唯一约束冲突**（[#487](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/487)）：迁移 `memory_profiles` 时按 `COALESCE(persona_id, '')` 分组，仅挑选目标作用域尚无同人格档案且每组最新的一条迁移，其余旧档案留在原作用域并计入 `remaining`，同时正确覆盖 `NULL` 与空串碰撞。
+- **记忆总结质量闸门与手动总结重试**（[#483](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/483)）：收紧 `群成员`、`某人`、`有人` 的泛称判定为说话人主语 + 言说动词语境，放行描述性表达（如「群成员碎片」「群成员的昵称」）；拒绝日志输出摘要片段；`/lmem summarize` 遇到质量拒绝时自动重试一次。
+- **检索与重排超时配置生效**（[#482](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/482) / [#486](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/486)）：在 `recall_engine` 分组声明 `retrieval_timeout_seconds`（默认 `10.0`，范围 `0.5–120.0`），补齐 4 语种 i18n 与 Pydantic 校验，并在 `_build_memory_engine_config()` 正确转发给各检索器。
 
 ### 验证
 
@@ -70,11 +82,11 @@
 
 ### 行为变化与升级注意
 
-1. 更新到 2.14.3 后重载 LivingMemory 即可生效；如需调整检索/重排超时，可在 Dashboard 设置页「召回 → 检索与重排超时（秒）」配置 `recall_engine.retrieval_timeout_seconds`。
+1. 更新到 2.14.3 后重载 Azure Memory 即可生效；如需调整检索/重排超时，可在 Dashboard 设置页「召回 → 检索与重排超时（秒）」配置 `recall_engine.retrieval_timeout_seconds`。
 
 ## [2.14.2] - 2026-11-19
 
-2.14.2 修复记忆总结被误拒绝，以及失败重试时反复扩大输入窗口的问题，减少重复发送给模型的对话内容。[#478](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/478)
+2.14.2 修复记忆总结被误拒绝，以及失败重试时反复扩大输入窗口的问题，减少重复发送给模型的对话内容。[#478](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/478)
 
 ### 记忆总结
 
@@ -93,15 +105,15 @@
 
 ### 行为变化与升级注意
 
-1. 更新到 2.14.2 后重载 LivingMemory，后续总结和待重试片段会使用修复后的规则。
+1. 更新到 2.14.2 后重载 Azure Memory，后续总结和待重试片段会使用修复后的规则。
 
 ## [2.14.1] - 2026-11-19
 
 ### 修复
 
-- 图谱和人物统计排除标记为 `is_bot` 的参与者，记忆注入仍将机器人显示为「我」。更新后可由管理员执行 `/lmem rebuild-graph` 清理已有的机器人节点。([#472](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/472), [#473](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/473))
-- 修复仅通过关键词和图谱扩展命中的记忆被相似度阈值误滤的问题，修正上下文扩展顺序，并统一 BM25 中文二字组分词和双路评分。([#471](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/471))
-- 修复带完整日期的记忆原子分类，为结构化记忆补齐原子并在图谱重建时恢复原子元数据。保存 Dashboard 设置后刷新运行时配置，同时改善读连接并发、归档记忆衰减和定时备份清理。([#471](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/471))
+- 图谱和人物统计排除标记为 `is_bot` 的参与者，记忆注入仍将机器人显示为「我」。更新后可由管理员执行 `/lmem rebuild-graph` 清理已有的机器人节点。([#472](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/472), [#473](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/473))
+- 修复仅通过关键词和图谱扩展命中的记忆被相似度阈值误滤的问题，修正上下文扩展顺序，并统一 BM25 中文二字组分词和双路评分。([#471](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/471))
+- 修复带完整日期的记忆原子分类，为结构化记忆补齐原子并在图谱重建时恢复原子元数据。保存 Dashboard 设置后刷新运行时配置，同时改善读连接并发、归档记忆衰减和定时备份清理。([#471](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/471))
 
 ## [2.14.0] - 2026-11-17
 
@@ -109,39 +121,39 @@
 
 ### 记忆质量
 
-- 原子分类不再把姓名中的单字「爱」当作偏好，也不再把所有「时间词 + 动作词」判为未来计划；过去/完成表述（`昨天已经完成调试`）归为 `EPISODIC`，`明天准备继续调试` 仍为 `PLANNED`。已入库原子不重算，仅影响新分类。([#445](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/445), [#453](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/453))
-- 总结解析失败时不再逐字段正则回退：只能从夹杂散文的响应中解析完整 JSON 对象，否则按解析失败重试；`key_facts` 出现纯标点残片时质量判为 `low`。([#446](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/446), [#458](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/458))
-- 对话助手身份忽略 `unknown_selfid` 占位（qq_official 私聊），回退到平台实例名，图谱不再出现 `UNKNOWN_SELFID`。([#439](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/439), [#454](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/454))
+- 原子分类不再把姓名中的单字「爱」当作偏好，也不再把所有「时间词 + 动作词」判为未来计划；过去/完成表述（`昨天已经完成调试`）归为 `EPISODIC`，`明天准备继续调试` 仍为 `PLANNED`。已入库原子不重算，仅影响新分类。([#445](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/445), [#453](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/453))
+- 总结解析失败时不再逐字段正则回退：只能从夹杂散文的响应中解析完整 JSON 对象，否则按解析失败重试；`key_facts` 出现纯标点残片时质量判为 `low`。([#446](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/446), [#458](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/458))
+- 对话助手身份忽略 `unknown_selfid` 占位（qq_official 私聊），回退到平台实例名，图谱不再出现 `UNKNOWN_SELFID`。([#439](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/439), [#454](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/454))
 
 ### 召回与图谱
 
-- 自动注入不再强化记忆：`access_count` / `last_access_time` 只由显式检索（`recall_long_term_memory`）与深读（`read_memory_evidence`，仅首屏）写入，近期补位与分页续读不计数，避免被动注入造成 rich-get-richer。([#427](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/427))
-- 图入口 FTS 改为存储 CJK 单字 + 相邻二字组，查询端长词展开为同款二字组；启动时按 `PRAGMA user_version` 一次性回填旧库，中文关键词可直接命中未分词原文。([#450](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/450), [#459](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/459))
-- `/lmem rebuild-graph` 读取 `index_rebuild_settings.embedding_batch_size`（1–256 钳制）作为向量批量，修复 DashScope 等小批量 Provider 重建失败。([#429](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/429), [#455](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/455))
+- 自动注入不再强化记忆：`access_count` / `last_access_time` 只由显式检索（`recall_long_term_memory`）与深读（`read_memory_evidence`，仅首屏）写入，近期补位与分页续读不计数，避免被动注入造成 rich-get-richer。([#427](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/427))
+- 图入口 FTS 改为存储 CJK 单字 + 相邻二字组，查询端长词展开为同款二字组；启动时按 `PRAGMA user_version` 一次性回填旧库，中文关键词可直接命中未分词原文。([#450](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/450), [#459](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/459))
+- `/lmem rebuild-graph` 读取 `index_rebuild_settings.embedding_batch_size`（1–256 钳制）作为向量批量，修复 DashScope 等小批量 Provider 重建失败。([#429](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/429), [#455](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/455))
 
 ### Provider 与配置
 
-- 新增 `embedding_provider_resolver`：写入、去重、召回、归档恢复、图重建与索引重建前重新解析宿主当前的 Embedding Provider，保存 Provider 配置后无需重载插件；维度变化时提示重建索引。([#441](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/441), [#457](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/457))
-- `filtering_settings.use_persona_filtering` 收敛为只控制召回：关闭后仍解析并写入真实 `persona_id`（文档、原子、图谱、档案与总结提示词），跨人格共享召回。([#438](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/438), [#460](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/460))
-- 新增可选记忆元数据 `visibility`（`public` / `private`）与 `disclosed`，自动注入对「私下经历且用户未被告知」的记忆追加提示；提示词可编辑，`recall_engine.private_memory_notice_enabled` 可关闭，无需迁移。([#390](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/390), [#430](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/430))
-- 新增 `filtering_settings.group_blacklist`：命中的群聊不写入、不总结、不召回记忆，也不影响 bot 正常对话。只在设置页维护，选项从已记录的群聊会话中勾选，无需手填会话 ID；判定先于白名单执行，覆盖召回、反思与 Agent 工具。([#440](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/440), [#464](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/464))
-- 新增 `filtering_settings.user_scope_ignore_platform`：`user` 模式下同一身份在不同适配器之间共享记忆，作用域不再包含平台段；检索并联旧格式 `livingmemory:user:<平台>:<身份>` 作用域，历史记忆无需迁移即可召回。`qq_official` 的 openid 轮换仍需通过 `identity_aliases` 对齐。([#442](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/442), [#465](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/465))
-- `filtering_settings.shared_adapter_ids` 为空数组时按未配置处理，不再退化为「只看当前适配器实例」。([#442](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/442), [#462](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/462))
-- `/lmem migrate-scope` 补齐用户档案与图向量文档元数据：换端后档案不再失联，图谱向量路可正常召回；档案唯一约束冲突时跳过该行并计入剩余量，图向量更新幂等可重跑收敛。([#373](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/373), [#463](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/463))
-- 启动时轻量探测 `networkx`，缺包交给宿主自动安装；图谱社区分组只在缺少 `networkx` 本体时降级为单集群。([#448](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/448))
+- 新增 `embedding_provider_resolver`：写入、去重、召回、归档恢复、图重建与索引重建前重新解析宿主当前的 Embedding Provider，保存 Provider 配置后无需重载插件；维度变化时提示重建索引。([#441](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/441), [#457](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/457))
+- `filtering_settings.use_persona_filtering` 收敛为只控制召回：关闭后仍解析并写入真实 `persona_id`（文档、原子、图谱、档案与总结提示词），跨人格共享召回。([#438](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/438), [#460](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/460))
+- 新增可选记忆元数据 `visibility`（`public` / `private`）与 `disclosed`，自动注入对「私下经历且用户未被告知」的记忆追加提示；提示词可编辑，`recall_engine.private_memory_notice_enabled` 可关闭，无需迁移。([#390](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/390), [#430](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/430))
+- 新增 `filtering_settings.group_blacklist`：命中的群聊不写入、不总结、不召回记忆，也不影响 bot 正常对话。只在设置页维护，选项从已记录的群聊会话中勾选，无需手填会话 ID；判定先于白名单执行，覆盖召回、反思与 Agent 工具。([#440](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/440), [#464](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/464))
+- 新增 `filtering_settings.user_scope_ignore_platform`：`user` 模式下同一身份在不同适配器之间共享记忆，作用域不再包含平台段；检索并联旧格式 `livingmemory:user:<平台>:<身份>` 作用域，历史记忆无需迁移即可召回。`qq_official` 的 openid 轮换仍需通过 `identity_aliases` 对齐。([#442](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/442), [#465](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/465))
+- `filtering_settings.shared_adapter_ids` 为空数组时按未配置处理，不再退化为「只看当前适配器实例」。([#442](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/442), [#462](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/462))
+- `/lmem migrate-scope` 补齐用户档案与图向量文档元数据：换端后档案不再失联，图谱向量路可正常召回；档案唯一约束冲突时跳过该行并计入剩余量，图向量更新幂等可重跑收敛。([#373](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/373), [#463](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/463))
+- 启动时轻量探测 `networkx`，缺包交给宿主自动安装；图谱社区分组只在缺少 `networkx` 本体时降级为单集群。([#448](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/448))
 
 ### Dashboard 与 3D 图谱
 
-- **3D 星系形态与深空渲染**：按社区拓扑分配旋涡、棒旋、絮状、环状、椭圆星系与星团等天体形态，补充银核隆起（含棒旋核球）、薄盘星尘及连接社区的潮汐星流与宇宙纤维，收敛社区间距并丰富星系倾角分布。([#469](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/469))
-- **3D 天文台 HUD 与节点检视**：3D 节点标签升级为磨砂深空胶囊（按节点类型渲染发光色点，区分星系中心 `.is-hub` 与焦点 `.is-focus`）；底部布局重构为左下悬浮遥测条与右下带状态指示灯的空间控制舱；恢复并美化 3D 节点检视抽屉中的类型徽章、三列遥测指标（度 / 条目 / 权重）与关联记忆卡片。([#469](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/469))
-- **全局工作台视觉升级**：升级侧边栏分组分割与选中光晕、2D 图谱统计胶囊与发光图例、记忆筛选与导入导出卡片、召回测试结果卡、系统概览多彩顶栏 KPI 卡片与渐变分布条、多列提示词卡片网格、用户档案页、诊断页与详情抽屉；清理 `styles.css` 中被皮肤覆盖的冗余声明。([#469](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/469))
-- **设置页按需加载与重做**：设置页模块移出首屏 `app.min.js`，首次进入时按需加载 `settings.min.js`；顶部新增「全部配置 / 常用推荐 / 五类配置」页签与项目计数、分类内子页签切换、搜索清空及「仅显示已修改」筛选，布尔项改为开关。([#443](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/443))
+- **3D 星系形态与深空渲染**：按社区拓扑分配旋涡、棒旋、絮状、环状、椭圆星系与星团等天体形态，补充银核隆起（含棒旋核球）、薄盘星尘及连接社区的潮汐星流与宇宙纤维，收敛社区间距并丰富星系倾角分布。([#469](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/469))
+- **3D 天文台 HUD 与节点检视**：3D 节点标签升级为磨砂深空胶囊（按节点类型渲染发光色点，区分星系中心 `.is-hub` 与焦点 `.is-focus`）；底部布局重构为左下悬浮遥测条与右下带状态指示灯的空间控制舱；恢复并美化 3D 节点检视抽屉中的类型徽章、三列遥测指标（度 / 条目 / 权重）与关联记忆卡片。([#469](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/469))
+- **全局工作台视觉升级**：升级侧边栏分组分割与选中光晕、2D 图谱统计胶囊与发光图例、记忆筛选与导入导出卡片、召回测试结果卡、系统概览多彩顶栏 KPI 卡片与渐变分布条、多列提示词卡片网格、用户档案页、诊断页与详情抽屉；清理 `styles.css` 中被皮肤覆盖的冗余声明。([#469](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/469))
+- **设置页按需加载与重做**：设置页模块移出首屏 `app.min.js`，首次进入时按需加载 `settings.min.js`；顶部新增「全部配置 / 常用推荐 / 五类配置」页签与项目计数、分类内子页签切换、搜索清空及「仅显示已修改」筛选，布尔项改为开关。([#443](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/443))
 
 ### 日志、文档与工程化
 
-- 滑动窗口总结日志改为「本次片段 N 轮」，避免与 `summary_trigger_rounds` 触发阈值混淆。([#444](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/444), [#456](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/456))
-- 更新 `use_persona_filtering`、`visibility`、`group_blacklist`、`user_scope_ignore_platform` 相关配置说明（中英日俄 i18n、`_conf_schema.json`、`docs/configuration.md` 与英文版）。([#461](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/461), [#466](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/466))
-- 测试套件黑盒化重构：移除依赖 `__new__` 与 mock 调用记录的白盒测试，改为驱动真实 `PluginInitializer`、`MemoryEngine`（SQLite + FAISS）、`ConversationStore` 与 `EventHandler` 的端到端组件测试（新增 `tests/test_plugin_blackbox.py` 与 `tests/real_engine_support.py`）。([#467](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/467), [#468](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/468))
+- 滑动窗口总结日志改为「本次片段 N 轮」，避免与 `summary_trigger_rounds` 触发阈值混淆。([#444](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/444), [#456](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/456))
+- 更新 `use_persona_filtering`、`visibility`、`group_blacklist`、`user_scope_ignore_platform` 相关配置说明（中英日俄 i18n、`_conf_schema.json`、`docs/configuration.md` 与英文版）。([#461](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/461), [#466](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/466))
+- 测试套件黑盒化重构：移除依赖 `__new__` 与 mock 调用记录的白盒测试，改为驱动真实 `PluginInitializer`、`MemoryEngine`（SQLite + FAISS）、`ConversationStore` 与 `EventHandler` 的端到端组件测试（新增 `tests/test_plugin_blackbox.py` 与 `tests/real_engine_support.py`）。([#467](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/467), [#468](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/468))
 
 ### 验证
 
@@ -155,7 +167,7 @@
 3. 升级后首次启动会按 `PRAGMA user_version` 为既有图入口一次性回填 CJK 二字组 FTS 索引；无需手动执行数据库迁移。
 4. 切换 Embedding Provider 并保存配置后可立即生效；若新旧向量维度不一致，仍需按提示执行 `/lmem rebuild-index` 与 `/lmem rebuild-graph`。
 
-相关 PR：[#427](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/427)、[#430](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/430)、[#443](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/443)、[#448](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/448)、[#453](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/453)–[#469](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/469)
+相关 PR：[#427](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/427)、[#430](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/430)、[#443](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/443)、[#448](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/448)、[#453](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/453)–[#469](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/469)
 
 ## [2.13.0] - 2026-11-13
 
@@ -189,7 +201,7 @@
 2. 无命令、配置项、注入格式或数据库迁移变化；升级后无需重建索引或重新生成 Embedding。
 3. 界面密度比 2.12.0 略收紧，卡片留白与侧栏宽度已按可读性单独调整；首屏资源预算维持 80 KiB。
 
-相关 PR：[#431](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/431)、[#432](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/432)、[#436](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/436)
+相关 PR：[#431](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/431)、[#432](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/432)、[#436](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/436)
 
 ## [2.12.0] - 2026-11-12
 
@@ -219,7 +231,7 @@
 2. 升级后首次启动会为现有图节点回填 bigram FTS 索引（1 万节点约 0.7 秒），之后启动跳过；数据库约增大 2.5 MiB/万节点。
 3. 旧库仍是原文格式的原子 FTS 保留 LIKE 回退；切换 `recall_engine.tokenizer` 后仍按既有说明重建索引。
 
-相关 PR：[#433](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/433)
+相关 PR：[#433](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/433)
 
 ## [2.11.0] - 2026-11-12
 
@@ -279,7 +291,7 @@
 
 完整后端测试 1,600 项、前端测试 203 项通过；Ruff 检查与格式化、Dashboard 产物检查（首屏 gzip 80,297 B，预算 81,920 B）、VitePress 文档构建通过。
 
-相关 PR：[#413](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/413)–[#428](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/428)。
+相关 PR：[#413](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/413)–[#428](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/428)。
 
 ## [2.10.0] - 2026-11-09
 
@@ -350,12 +362,12 @@
 
 ### SQLite 与 Docker 部署
 
-- **WAL 文件系统回退**：数据库目录位于 Docker Desktop 的宿主盘 bind mount（9p/drvfs、gRPC-FUSE、virtiofs）或网络共享时，SQLite 无法可靠映射 WAL 的 `-shm` 共享内存索引，新建连接会报 `SQLITE_IOERR`（`disk I/O error`），记忆写入随之失败。现在启动时识别挂载类型并探测 WAL，不可用时自动把已有 WAL 库安全转回 rollback journal，并提示迁移数据目录；迁移到 Docker 命名卷或本地磁盘后自动恢复 WAL。见 [#398](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/398)。
+- **WAL 文件系统回退**：数据库目录位于 Docker Desktop 的宿主盘 bind mount（9p/drvfs、gRPC-FUSE、virtiofs）或网络共享时，SQLite 无法可靠映射 WAL 的 `-shm` 共享内存索引，新建连接会报 `SQLITE_IOERR`（`disk I/O error`），记忆写入随之失败。现在启动时识别挂载类型并探测 WAL，不可用时自动把已有 WAL 库安全转回 rollback journal，并提示迁移数据目录；迁移到 Docker 命名卷或本地磁盘后自动恢复 WAL。见 [#398](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/398)。
 - **连接策略收敛**：journal mode 在启动期对每个库设置一次，BM25、原子、图谱与会话存储的热路径连接只设置 `busy_timeout`，避免新连接在并发提交时立即返回 `database is locked`。
 
 ### 导入修复
 
-- **旧平台前缀**：导入或迁移的记忆会把已停用的平台前缀重映射为当前平台标识，旧数据导入后仍能按会话召回。见 [#396](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/396)。
+- **旧平台前缀**：导入或迁移的记忆会把已停用的平台前缀重映射为当前平台标识，旧数据导入后仍能按会话召回。见 [#396](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/396)。
 
 ### 内部重构
 
@@ -364,7 +376,7 @@
 - **配置与提示词**：配置改为 fail-fast，非法值启动时直接报错而不是静默修正或回写；`core/prompts/*.txt` 成为唯一提示词来源，移除旧注入适配器。
 - **CI 与前端**：CI 增加 Ruff 门禁并拆分后端/前端任务；3D 图谱场景改为懒加载（首屏资源减少约 65%），前端入口打包并清理死代码。
 
-见 [#396](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/396)，贡献者 [@lxfight](https://github.com/lxfight)。
+见 [#396](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/396)，贡献者 [@lxfight](https://github.com/lxfight)。
 
 ### 行为变化
 
@@ -383,7 +395,7 @@
 1. 停止插件并备份完整数据目录，更新至 `2.9.2` 后重新启动 AstrBot 并重新打开插件视图。无需数据库迁移，数据库版本保持 v8。
 2. 数据目录位于 Docker Desktop 宿主盘 bind mount 或网络共享时，启动日志会提示已回退 rollback journal；把 `/AstrBot/data` 迁移到 Docker 命名卷或本地磁盘后会自动恢复 WAL。该修复不涉及 AstrBot 宿主自身的数据库。
 3. 配置存在非法值时升级后会启动失败，请按 `ConfigurationError` 提示修正后再启动；此前的静默修正行为不再保留。
-4. [#345](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/345) 的 `unable to open database file`（文件打开失败）与本版本处理的 `disk I/O error`（WAL 共享内存不可用）仍属两类问题，保持开放。
+4. [#345](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/345) 的 `unable to open database file`（文件打开失败）与本版本处理的 `disk I/O error`（WAL 共享内存不可用）仍属两类问题，保持开放。
 
 ## [2.9.1] - 2026-11-05
 
@@ -393,13 +405,13 @@
 
 - **参与者稳定标识**：注入文本的 `Participants` 行优先读取 `participant_identities`，按“昵称#账号后四位”渲染。同名用户可以直接区分，用户改名后仍能凭稳定后缀认出是同一人；账号只保留尾四位，不向模型暴露完整用户 ID。机器人自身按第一人称语境显示为“我”；没有身份记录的历史记忆继续使用原有昵称列表。
 
-修复 [#388](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/388)，见 [#391](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/391)，贡献者 [@lxfight](https://github.com/lxfight)。
+修复 [#388](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/388)，见 [#391](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/391)，贡献者 [@lxfight](https://github.com/lxfight)。
 
 ### 反思窗口
 
 - **排除合成唤醒轮次**：定时任务、后台任务与插件唤醒不再写入会话历史。新版 AstrBot 以 `agent_wakeup` 事件承载这些轮次（`platform` 为目标会话平台），4.29.4 及更早版本则表现为平台为 `cron` 的定时任务事件；两种来源都会被识别并跳过。合成轮次不再进入反思窗口，也不改变消息总数、总结游标和未总结轮数，真实对话的总结时机不再受定时任务频率影响。
 
-修复 [#389](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/389)，见 [#392](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/392)，贡献者 [@lxfight](https://github.com/lxfight)。
+修复 [#389](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/389)，见 [#392](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/392)，贡献者 [@lxfight](https://github.com/lxfight)。
 
 ### 验证
 
@@ -410,7 +422,7 @@
 
 1. 更新至 `2.9.1` 后重新启动 AstrBot 并重新打开插件视图，无需数据库迁移或配置调整。
 2. 修复仅作用于升级后新产生的消息；升级前已经写入会话历史的定时任务/后台任务记录会保留，可继续通过既有清理或重新总结流程处理。
-3. [#345](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/345) 的数据库文件打开失败仍需新增诊断日志定位，保持开放。
+3. [#345](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/345) 的数据库文件打开失败仍需新增诊断日志定位，保持开放。
 
 ## [2.9.0] - 2026-11-03
 
@@ -422,7 +434,7 @@
 - **候选阶段过滤**：SQL 与 FAISS 在选取候选时应用适配器范围，避免大量其他适配器的近邻占满结果上限。
 - **旧记忆归属**：首次启动从来源会话、保留原文及旧作用域恢复归属，并同步图向量文档元数据。来源缺失、混合或不能唯一识别的记录保持未归属；可在设置页按旧作用域分配，或将旧适配器的记录整体转交。归属变更前备份 SQLite 库，保留正文、文档 ID、会话、人格和已有向量，无需重新生成 Embedding。
 
-见 [#384](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/384)，贡献者 [@lxfight](https://github.com/lxfight)。
+见 [#384](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/384)，贡献者 [@lxfight](https://github.com/lxfight)。
 
 ### 反思与整合修复
 
@@ -431,7 +443,7 @@
 - **裁剪后游标正确推进**：读取总结快照时协调头部裁剪，提交时按最后一条消息的 ID 和时间戳定位，避免旧数组下标跳过尚未处理的内容。正在总结的历史快照可以提交，显式回滚或编辑仍会拒绝失效任务。
 - **协调写入与保留隔离**：反思触发的整合在积压任务结束后调度；整合与反思的持久化互斥，LLM 推理保持并行。会话粒度整合也按人格及适配器归属分组，避免不同人格的事实被合并。
 
-修复 [#385](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/385)，见 [#386](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/386)，贡献者 [@lxfight](https://github.com/lxfight)。同时清理重复计数审查、裁剪后状态回读、重复游标提交重试和重复分组逻辑。
+修复 [#385](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/385)，见 [#386](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/386)，贡献者 [@lxfight](https://github.com/lxfight)。同时清理重复计数审查、裁剪后状态回读、重复游标提交重试和重复分组逻辑。
 
 ### 验证
 
@@ -445,7 +457,7 @@
 2. 更新至 `2.9.0` 后重新启动 AstrBot 并重新打开插件视图。未设置互通名单时不额外限制适配器；设置名单后，未选中及新加入的实例各自隔离，未归属旧记录需先分配才能进入适配器召回。
 3. 会话隔离开启时，不同实际会话仍然隔离。已有按实际会话保存的记忆，可保留 `legacy` 模式并关闭会话过滤，在互通名单及人格范围内共享读取。
 4. 手动批量转交归属前，暂停相关适配器并等待进行中的总结结束，完成后再恢复。归属迁移不改写原始会话 ID。
-5. [#345](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/345) 的数据库文件打开失败仍需新增诊断日志定位；本版本不宣称解决所有 SQLite 锁或文件系统错误。
+5. [#345](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/345) 的数据库文件打开失败仍需新增诊断日志定位；本版本不宣称解决所有 SQLite 锁或文件系统错误。
 
 ## [2.8.4] - 2026-11-01
 
@@ -453,18 +465,18 @@
 
 ### 修复与诊断
 
-- **3D 图谱加载**：使用 AstrBot 改写后的资源地址，保留访问令牌；页面打开时预加载模块，切换到 3D 时才创建场景，避免页面停留后令牌过期影响加载。离页仍释放 WebGL 与 Worker 资源；导入期间离页也不会创建闲置场景。修复 [#371](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/371)，见 [#378](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/378)。
-- **SQLite 故障诊断**：访问统计写入失败时，日志增加数据库路径、原生错误码及错误名称，保留扩展错误码与完整堆栈，便于区分写锁和文件打开失败。访问统计失败继续保留正常读取能力。见 [#380](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/380)。[#345](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/345) 的打开失败根因仍需结合新增日志确认，该 Issue 保持开放。
-- **时间戳兼容性指引**：明确 SQLModel 0.0.45 起的时间类型变化与旧版 AstrBot 文档模型不兼容。宿主修复已随 AstrBot 4.29.0 发布；出现 `Datetime values must have timezone information` 时，需要升级 AstrBot。见 [#379](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/379)、上游 [#10211](https://github.com/AstrBotDevs/AstrBot/pull/10211)。
+- **3D 图谱加载**：使用 AstrBot 改写后的资源地址，保留访问令牌；页面打开时预加载模块，切换到 3D 时才创建场景，避免页面停留后令牌过期影响加载。离页仍释放 WebGL 与 Worker 资源；导入期间离页也不会创建闲置场景。修复 [#371](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/371)，见 [#378](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/378)。
+- **SQLite 故障诊断**：访问统计写入失败时，日志增加数据库路径、原生错误码及错误名称，保留扩展错误码与完整堆栈，便于区分写锁和文件打开失败。访问统计失败继续保留正常读取能力。见 [#380](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/380)。[#345](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/345) 的打开失败根因仍需结合新增日志确认，该 Issue 保持开放。
+- **时间戳兼容性指引**：明确 SQLModel 0.0.45 起的时间类型变化与旧版 AstrBot 文档模型不兼容。宿主修复已随 AstrBot 4.29.0 发布；出现 `Datetime values must have timezone information` 时，需要升级 AstrBot。见 [#379](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/379)、上游 [#10211](https://github.com/AstrBotDevs/AstrBot/pull/10211)。
 
 以上改动由 [@lxfight](https://github.com/lxfight) 贡献。
 
 ### 依赖安装说明
 
-补充确认：[#374](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/374) 的报告环境安装 `networkx` 后恢复路由注册。`networkx>=3.0` 已在插件依赖清单中；若运行环境仍缺少它，请使用运行 AstrBot 的同一 Python 环境，在 AstrBot 根目录执行：
+补充确认：[#374](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/374) 的报告环境安装 `networkx` 后恢复路由注册。`networkx>=3.0` 已在插件依赖清单中；若运行环境仍缺少它，请使用运行 AstrBot 的同一 Python 环境，在 AstrBot 根目录执行：
 
 ```bash
-python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.txt
+python -m pip install -r data/plugins/astrbot_plugin_azurememory/requirements.txt
 ```
 
 ### 验证
@@ -485,8 +497,8 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 
 ### 修复
 
-- **依赖安装与管理接口**：补齐 NumPy、Pydantic、Quart 和 SQLAlchemy 的直接依赖声明；页面 API 在插件导入时加载，使缺库异常交由 AstrBot 处理。移除导入或注册失败后跳过页面 API 的兼容分支，避免插件显示已加载但全部管理接口提示“未找到该路由”。FAISS 继续使用宿主提供的版本。修复 [#374](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/issues/374)，见 [#376](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/376)，贡献者 [@lxfight](https://github.com/lxfight)。
-- **记忆生命周期**：普通召回与 Agent 召回注入提示词时，优先使用已按生命周期筛选的原子内容，不再混入父记忆旧摘要和旧关键事实。覆盖过期、遗忘、被替代以及缓存后状态发生变化的记忆；保留有效事实和无原子记忆的原有摘要行为。见 [#369](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/369)，贡献者 [@Ichooooooo](https://github.com/Ichooooooo)。
+- **依赖安装与管理接口**：补齐 NumPy、Pydantic、Quart 和 SQLAlchemy 的直接依赖声明；页面 API 在插件导入时加载，使缺库异常交由 AstrBot 处理。移除导入或注册失败后跳过页面 API 的兼容分支，避免插件显示已加载但全部管理接口提示“未找到该路由”。FAISS 继续使用宿主提供的版本。修复 [#374](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/issues/374)，见 [#376](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/376)，贡献者 [@lxfight](https://github.com/lxfight)。
+- **记忆生命周期**：普通召回与 Agent 召回注入提示词时，优先使用已按生命周期筛选的原子内容，不再混入父记忆旧摘要和旧关键事实。覆盖过期、遗忘、被替代以及缓存后状态发生变化的记忆；保留有效事实和无原子记忆的原有摘要行为。见 [#369](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/369)，贡献者 [@Ichooooooo](https://github.com/Ichooooooo)。
 
 ### 性能与交互
 
@@ -494,7 +506,7 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 - **3D 资源释放**：离开图谱页后释放 WebGL 上下文、图形缓冲和布局 Worker；返回时按需重建。移除启动时重复的统计请求。
 - **来源记忆关联**：延迟索引保留条目及记忆自身的节点关联，无关系边的节点也能在详情中显示来源记忆。
 
-以上图谱改动见 [#372](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/372)，贡献者 [@lxfight](https://github.com/lxfight)。原 PR 在同一台设备、10,068 节点 / 200,068 条关系快照上的测量中，2D 加载后 JS 堆内存由 144.1 MB 降至 47.0 MB；离开 3D 图谱后的保留内存由 163.8 MB 降至 49.1 MB。实际效果取决于设备和数据规模。
+以上图谱改动见 [#372](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/372)，贡献者 [@lxfight](https://github.com/lxfight)。原 PR 在同一台设备、10,068 节点 / 200,068 条关系快照上的测量中，2D 加载后 JS 堆内存由 144.1 MB 降至 47.0 MB；离开 3D 图谱后的保留内存由 163.8 MB 降至 49.1 MB。实际效果取决于设备和数据规模。
 
 ### 验证
 
@@ -507,14 +519,14 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 2. 若仍报告缺少 Python 库，在 AstrBot 根目录使用运行 AstrBot 的同一 Python 环境执行以下命令，再重新启动：
 
    ```bash
-   python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.txt
+   python -m pip install -r data/plugins/astrbot_plugin_azurememory/requirements.txt
    ```
 
 3. 无需重新生成嵌入或迁移数据库。返回大型 3D 图谱时会重新执行布局，这是释放离页资源的开销。
 
 ## [2.8.2] - 2026-10-28
 
-2.8.2 将 3D 记忆图谱完善为具有社区层次、厚旋臂和星尘的星系视图，保留真实关联与稳定运动，并修复大图中的选点和细节展开。无需数据库迁移、配置变更或新增运行时依赖。([#363](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/363), [#364](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/364), [#365](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/365), [#366](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/366), [@lxfight](https://github.com/lxfight))
+2.8.2 将 3D 记忆图谱完善为具有社区层次、厚旋臂和星尘的星系视图，保留真实关联与稳定运动，并修复大图中的选点和细节展开。无需数据库迁移、配置变更或新增运行时依赖。([#363](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/363), [#364](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/364), [#365](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/365), [#366](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/366), [@lxfight](https://github.com/lxfight))
 
 ### 新增与体验
 
@@ -551,16 +563,16 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 
 ### 新增与体验
 
-- **分层引力运动**：节点由所属人物、主题或总结的中心引力持续改变速度，近处加速、远处减速；同一星系保持一致的旋转方向和三维运动分量。支持暂停/继续，悬停或聚焦时固定当前对象及其上级，恢复时保留位置和速度；离页或标签不可见时停止计算与绘制，系统开启“减少动态效果”时默认暂停。([#357](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/357), [#361](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/361), [@lxfight](https://github.com/lxfight))
-- **星系层级与节点样式**：复用已有拓扑分群，社区中心和节点独立分布在三维空间；人物、主题、总结和事实使用不同大小。内部间距按分支深度分配，外围末端节点采用更紧凑的半径，运转时保持分支在内、末端在外。([#355](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/355), [#360](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/360), [#361](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/361))
-- **恒星辉光与高价值脉冲**：代表恒星带有外层辉光，来源记忆重要性达到 8/10 的事实或总结呈现脉冲光晕与旋转光束；实体连接数不用于判断记忆价值。([#358](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/358))
+- **分层引力运动**：节点由所属人物、主题或总结的中心引力持续改变速度，近处加速、远处减速；同一星系保持一致的旋转方向和三维运动分量。支持暂停/继续，悬停或聚焦时固定当前对象及其上级，恢复时保留位置和速度；离页或标签不可见时停止计算与绘制，系统开启“减少动态效果”时默认暂停。([#357](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/357), [#361](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/361), [@lxfight](https://github.com/lxfight))
+- **星系层级与节点样式**：复用已有拓扑分群，社区中心和节点独立分布在三维空间；人物、主题、总结和事实使用不同大小。内部间距按分支深度分配，外围末端节点采用更紧凑的半径，运转时保持分支在内、末端在外。([#355](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/355), [#360](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/360), [#361](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/361))
+- **恒星辉光与高价值脉冲**：代表恒星带有外层辉光，来源记忆重要性达到 8/10 的事实或总结呈现脉冲光晕与旋转光束；实体连接数不用于判断记忆价值。([#358](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/358))
 
 ### 修复与性能
 
-- **三维纵深与关系线**：修复社区发现后近似共面的布局，保留暂停和运转过程中的空间体积；提亮总览和选中关系，完整连线按关系密度调整透明度。([#359](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/359))
-- **聚焦与旋转中心**：全图围绕按社区规模加权的中心旋转，聚焦后围绕实际节点或所选记忆节点的中心旋转；详情留白通过投影偏移处理，修复旋转、缩放、窗口变化及中断聚焦时的目标漂移。([#358](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/358))
-- **主题冲突**：3D 场景中的详情、元数据、编辑字段和迷你图谱使用统一深色配色；返回 2D 或其他页面时恢复原有外观与明暗模式。([#356](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/356))
-- **大图与来源关联**：每个节点只计算所属中心的引力，使用固定步长积分和共享位置缓冲；运动时不重建连线索引，卡顿帧限制物理追帧开销。全量快照补齐记忆与节点的关联，保留高价值内容的来源依据；清理旧相位、类型周期和轨道基向量实现。([#358](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/358), [#361](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/361))
+- **三维纵深与关系线**：修复社区发现后近似共面的布局，保留暂停和运转过程中的空间体积；提亮总览和选中关系，完整连线按关系密度调整透明度。([#359](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/359))
+- **聚焦与旋转中心**：全图围绕按社区规模加权的中心旋转，聚焦后围绕实际节点或所选记忆节点的中心旋转；详情留白通过投影偏移处理，修复旋转、缩放、窗口变化及中断聚焦时的目标漂移。([#358](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/358))
+- **主题冲突**：3D 场景中的详情、元数据、编辑字段和迷你图谱使用统一深色配色；返回 2D 或其他页面时恢复原有外观与明暗模式。([#356](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/356))
+- **大图与来源关联**：每个节点只计算所属中心的引力，使用固定步长积分和共享位置缓冲；运动时不重建连线索引，卡顿帧限制物理追帧开销。全量快照补齐记忆与节点的关联，保留高价值内容的来源依据；清理旧相位、类型周期和轨道基向量实现。([#358](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/358), [#361](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/361))
 
 ### 文档
 
@@ -580,7 +592,7 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 
 ## [2.8.0] - 2026-10-28
 
-2.8.0 新增独立的沉浸式 3D 记忆图谱，支持点击变焦、关联记忆联动和大规模节点/关系批量绘制。现有 2D 视图和记忆数据继续沿用，无需配置或数据库迁移。([#353](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/353), [@lxfight](https://github.com/lxfight))
+2.8.0 新增独立的沉浸式 3D 记忆图谱，支持点击变焦、关联记忆联动和大规模节点/关系批量绘制。现有 2D 视图和记忆数据继续沿用，无需配置或数据库迁移。([#353](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/353), [@lxfight](https://github.com/lxfight))
 
 ### 新增
 
@@ -617,12 +629,12 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 
 ### 修复
 
-- **SQLite 写锁释放 (#345)**：共享连接上的写操作统一使用 `BEGIN IMMEDIATE` 与实例级写锁；异常、取消或提交失败都会回滚，复用连接前清理残留事务，关闭前也会回滚。修复未提交写事务长期占锁、其他连接持续收到 `database is locked`、关闭持锁连接后才恢复的问题。([#348](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/348), [@lxfight](https://github.com/lxfight))
-- **反思积压无法在一次触发内消化 (#344)**：窗口按天或空闲间隔切分后，后台任务会在同一次运行内从最老片段开始连续总结，直到清空积压或达到 `reflection_engine.max_segments_per_run`（默认 10，范围 1-50）。每段独立写入 `source_window` 并原子推进游标；任一段失败、取消、回滚或游标未前进时立即停止，剩余积压留待下次触发。([#349](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/349), [@lxfight](https://github.com/lxfight))
+- **SQLite 写锁释放 (#345)**：共享连接上的写操作统一使用 `BEGIN IMMEDIATE` 与实例级写锁；异常、取消或提交失败都会回滚，复用连接前清理残留事务，关闭前也会回滚。修复未提交写事务长期占锁、其他连接持续收到 `database is locked`、关闭持锁连接后才恢复的问题。([#348](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/348), [@lxfight](https://github.com/lxfight))
+- **反思积压无法在一次触发内消化 (#344)**：窗口按天或空闲间隔切分后，后台任务会在同一次运行内从最老片段开始连续总结，直到清空积压或达到 `reflection_engine.max_segments_per_run`（默认 10，范围 1-50）。每段独立写入 `source_window` 并原子推进游标；任一段失败、取消、回滚或游标未前进时立即停止，剩余积压留待下次触发。([#349](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/349), [@lxfight](https://github.com/lxfight))
 
 ### 变更
 
-- **AstrBot API 自适应**：默认 LLM Provider 在 AstrBot 4.27.3+ 优先通过 `get_using_provider_async()` 获取，旧版本继续回退同步接口，避免宿主异步 Provider 生命周期下的阻塞与弃用告警。Dashboard 优先使用 `AstrBotPluginView` 桥接，旧版 `AstrBotPluginPage` 保持兼容；文档入口同步为 AstrBot 的 Views 命名。最低兼容版本仍为 4.24.2。([#350](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/350), [@lxfight](https://github.com/lxfight))
+- **AstrBot API 自适应**：默认 LLM Provider 在 AstrBot 4.27.3+ 优先通过 `get_using_provider_async()` 获取，旧版本继续回退同步接口，避免宿主异步 Provider 生命周期下的阻塞与弃用告警。Dashboard 优先使用 `AstrBotPluginView` 桥接，旧版 `AstrBotPluginPage` 保持兼容；文档入口同步为 AstrBot 的 Views 命名。最低兼容版本仍为 4.24.2。([#350](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/350), [@lxfight](https://github.com/lxfight))
 
 ### 验证
 
@@ -642,7 +654,7 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 
 ### 文档
 
-- **嵌入模型科普**：新增中英文「嵌入模型与 BGE-M3」页面，解释嵌入模型如何把文本映射为向量、LivingMemory 如何用它做语义召回，以及为什么索引与查询必须使用同一模型和维度。
+- **嵌入模型科普**：新增中英文「嵌入模型与 BGE-M3」页面，解释嵌入模型如何把文本映射为向量、Azure Memory 如何用它做语义召回，以及为什么索引与查询必须使用同一模型和维度。
 - **硅基流动 BGE-M3 配置**：给出免费 `BAAI/bge-m3` 的 API Key、API Base URL、模型 ID、1024 维配置，以及 AstrBot Provider ID 的查找方式，并说明模型 ID 与 Provider ID 的区别。
 - **README 更新**：中英俄三份 README 增加免费嵌入模型章节和文档入口，让插件市场与仓库首页直接展示可执行的配置步骤。
 - **文档入口与校验**：快速开始、配置参考和 VitePress 侧边栏加入新页面入口，并将该页面纳入中英文 parity 测试。
@@ -797,12 +809,12 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 
 | PR | 改动 | 作者 |
 | --- | --- | --- |
-| [#268](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/268) | 移除死代码路径与未使用导出 | [@lxfight](https://github.com/lxfight) |
-| [#269](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/269) | 页面 API 与整合管理器路由至 MemoryEngine 公共 API | [@lxfight](https://github.com/lxfight) |
-| [#270](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/270) | JSON 工具去重，schema DDL 归一 | [@lxfight](https://github.com/lxfight) |
-| [#271](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/271) | 召回作用域回退与写入侧语义对齐 | [@lxfight](https://github.com/lxfight) |
-| [#272](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/272) | Mixin 宿主契约声明为类注解 | [@lxfight](https://github.com/lxfight) |
-| [#273](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/273) | 记忆注入规范化为 add-only，不再干预宿主对话历史；版本 2.7.0-beta.2 | [@lxfight](https://github.com/lxfight) |
+| [#268](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/268) | 移除死代码路径与未使用导出 | [@lxfight](https://github.com/lxfight) |
+| [#269](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/269) | 页面 API 与整合管理器路由至 MemoryEngine 公共 API | [@lxfight](https://github.com/lxfight) |
+| [#270](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/270) | JSON 工具去重，schema DDL 归一 | [@lxfight](https://github.com/lxfight) |
+| [#271](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/271) | 召回作用域回退与写入侧语义对齐 | [@lxfight](https://github.com/lxfight) |
+| [#272](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/272) | Mixin 宿主契约声明为类注解 | [@lxfight](https://github.com/lxfight) |
+| [#273](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/273) | 记忆注入规范化为 add-only，不再干预宿主对话历史；版本 2.7.0-beta.2 | [@lxfight](https://github.com/lxfight) |
 
 ## [2.7.0-beta.1] - 2026-09-07
 
@@ -833,11 +845,11 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 
 | PR | 改动 | 作者 |
 | --- | --- | --- |
-| [#259](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/259) | 召回、长正文存储与索引恢复修复；管理页面加载和移动端优化 | [@lxfight](https://github.com/lxfight) |
-| [#260](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/260) | 四种可切换的管理界面主题 | [@lxfight](https://github.com/lxfight) |
-| [#261](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/261) | 修复图谱放大后的标签闪烁 | [@lxfight](https://github.com/lxfight) |
-| [#262](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/262) | 筛选、批量操作、导入和编辑的流程及并发保护 | [@lxfight](https://github.com/lxfight) |
-| [#263](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/263) | 测试版发布、完整 PR 署名、README 视觉更新与 VitePress 文档同步 | [@lxfight](https://github.com/lxfight) |
+| [#259](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/259) | 召回、长正文存储与索引恢复修复；管理页面加载和移动端优化 | [@lxfight](https://github.com/lxfight) |
+| [#260](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/260) | 四种可切换的管理界面主题 | [@lxfight](https://github.com/lxfight) |
+| [#261](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/261) | 修复图谱放大后的标签闪烁 | [@lxfight](https://github.com/lxfight) |
+| [#262](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/262) | 筛选、批量操作、导入和编辑的流程及并发保护 | [@lxfight](https://github.com/lxfight) |
+| [#263](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory/pull/263) | 测试版发布、完整 PR 署名、README 视觉更新与 VitePress 文档同步 | [@lxfight](https://github.com/lxfight) |
 
 ### 测试
 - Python 测试 785 项、前端测试 55 项通过；VitePress 构建通过。
@@ -1098,7 +1110,7 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 ### 修复
 - **WebUI 重要性 1.0 保存成 10.0**: 详情编辑提交显示值标记，后端兼容 0-1/0-10 两种重要性输入语义 (#189)
 - **图记忆长文本召回 SQLite 表达式树过深**: 图节点 token 查询去重并分批执行，避免长中文输入生成过多 OR 条件 (#176)
-- **extra_user_content 注入上下文残留**: 仅清理 LivingMemory 自己临时注入的记忆片段，并归一化纯文本历史 content parts，避免污染长期上下文 (#185)
+- **extra_user_content 注入上下文残留**: 仅清理 Azure Memory 自己临时注入的记忆片段，并归一化纯文本历史 content parts，避免污染长期上下文 (#185)
 
 ## [2.3.5] - 2026-06-09
 
@@ -1118,7 +1130,7 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 ## [2.3.4] - 2026-06-02
 
 ### 修复
-- **#166 排查确认**: TextPart 序列化崩溃非 LivingMemory 导致，而是其他插件（如 llmperception）注入 TextPart 引起。`mark_as_temp()` 标记的 TextPart 在 `dump_messages_with_checkpoints()` 中被过滤不落地，不会进入上下文压缩器。保持原有 `extra_user_content_parts` + `TextPart.mark_as_temp()` 注入方式不变。
+- **#166 排查确认**: TextPart 序列化崩溃非 Azure Memory 导致，而是其他插件（如 llmperception）注入 TextPart 引起。`mark_as_temp()` 标记的 TextPart 在 `dump_messages_with_checkpoints()` 中被过滤不落地，不会进入上下文压缩器。保持原有 `extra_user_content_parts` + `TextPart.mark_as_temp()` 注入方式不变。
 - **系统概览页重要性分布图始终为空**: `get_statistics()` 遍历了全部文档却未对重要性分桶，现在在批次处理循环中按 0-10 分 10 档统计
 - **系统概览页原子计数始终为 0**: `AtomStore` 缺少 `count_atoms()` 方法导致 `AttributeError` 被静默吞掉，现已新增该方法
 - **系统概览页原子类型分布图始终为空**: 新增 `AtomStore.count_by_type()` 方法（SQL GROUP BY atom_type），修复 per-type 统计缺失
@@ -1276,7 +1288,7 @@ python -m pip install -r data/plugins/astrbot_plugin_livingmemory/requirements.t
 ### 修复
 - 统一清理插件运行时日志与命令返回中的 emoji 字符，避免日志检索和终端显示噪音
 - 优化初始化、命令执行、索引重建、历史清理等失败路径的用户提示：错误信息包含失败动作、错误详情与建议排查步骤
-- 修正插件帮助信息与注册元数据中的仓库地址，统一为 `https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory`
+- 修正插件帮助信息与注册元数据中的仓库地址，统一为 `https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory`
 
 ### 测试
 - 补充 `CommandHandler` 与 `PluginInitializer` 单元测试，覆盖未初始化组件提示、异常提示可操作性、索引重建失败提示、Provider 超时错误信息
