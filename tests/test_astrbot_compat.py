@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.astrbot_compat import get_using_provider
+from astrbot_plugin_azurememory.core.astrbot_compat import get_using_provider
 
 
 @pytest.mark.asyncio

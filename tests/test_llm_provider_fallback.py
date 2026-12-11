@@ -9,19 +9,19 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.base import usage_metrics
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.base.config_validator import validate_config
-from astrbot_plugin_livingmemory.core.base.exceptions import (
+from astrbot_plugin_azurememory.core.base import usage_metrics
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.base.config_validator import validate_config
+from astrbot_plugin_azurememory.core.base.exceptions import (
     ConfigurationError,
     MemoryParseError,
 )
-from astrbot_plugin_livingmemory.core.models.conversation_models import Message
-from astrbot_plugin_livingmemory.core.processors import (
+from astrbot_plugin_azurememory.core.models.conversation_models import Message
+from astrbot_plugin_azurememory.core.processors import (
     memory_processor as processor_module,
 )
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
-from astrbot_plugin_livingmemory.core.prompts import prompt_manager
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.core.prompts import prompt_manager
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "_conf_schema.json"
 
@@ -143,7 +143,7 @@ def _messages() -> list[Message]:
 def _capture_usage(monkeypatch) -> list[tuple]:
     recorded: list[tuple] = []
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.processors.memory_processor.record_llm_usage",
+        "astrbot_plugin_azurememory.core.processors.memory_processor.record_llm_usage",
         lambda usage, **kwargs: recorded.append((usage, kwargs)),
     )
     return recorded

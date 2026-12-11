@@ -10,26 +10,26 @@ from unittest.mock import AsyncMock, Mock
 import aiosqlite
 import pytest
 import pytest_asyncio
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.command_handler import CommandHandler
-from astrbot_plugin_livingmemory.core.event_handler import EventHandler
-from astrbot_plugin_livingmemory.core.managers.conversation_manager import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.command_handler import CommandHandler
+from astrbot_plugin_azurememory.core.event_handler import EventHandler
+from astrbot_plugin_azurememory.core.managers.conversation_manager import (
     ConversationManager,
 )
-from astrbot_plugin_livingmemory.core.managers.graph_memory_manager import (
+from astrbot_plugin_azurememory.core.managers.graph_memory_manager import (
     GraphMemoryManager,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.processors.graph_extractor import GraphExtractor
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
-from astrbot_plugin_livingmemory.core.retrieval.graph_vector_retriever import (
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.processors.graph_extractor import GraphExtractor
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.core.retrieval.graph_vector_retriever import (
     GraphVectorRetriever,
 )
-from astrbot_plugin_livingmemory.core.tools.memory_forget_tool import (
+from astrbot_plugin_azurememory.core.tools.memory_forget_tool import (
     MemoryForgetTool,
 )
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
 from astrbot.api.platform import MessageType
 from astrbot.api.provider import LLMResponse
@@ -644,7 +644,7 @@ async def test_command_handlers_with_real_database(real_db_stack):
 
     status_output = [msg async for msg in command_handler.handle_status(event)]
     assert len(status_output) == 1
-    assert "LivingMemory" in status_output[0]
+    assert "Azure Memory" in status_output[0]
     assert "总记忆数: 1" in status_output[0]
 
     await conversation_manager.add_message(
@@ -777,7 +777,7 @@ async def test_command_status_error_includes_suggestions(real_db_stack):
 
 @pytest.mark.asyncio
 async def test_cleanup_preview_and_exec_paths(real_db_stack):
-    from astrbot_plugin_livingmemory.core.base.constants import (
+    from astrbot_plugin_azurememory.core.base.constants import (
         MEMORY_INJECTION_FOOTER,
         MEMORY_INJECTION_HEADER,
     )

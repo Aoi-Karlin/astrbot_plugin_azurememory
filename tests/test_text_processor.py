@@ -4,10 +4,10 @@ Tests for TextProcessor behaviors.
 
 from pathlib import Path
 
-import astrbot_plugin_livingmemory.core.processors.text_processor as text_processor_mod
+import astrbot_plugin_azurememory.core.processors.text_processor as text_processor_mod
 import pytest
-from astrbot_plugin_livingmemory.core.processors.text_processor import TextProcessor
-from astrbot_plugin_livingmemory.core.utils.stopwords_manager import StopwordsManager
+from astrbot_plugin_azurememory.core.processors.text_processor import TextProcessor
+from astrbot_plugin_azurememory.core.utils.stopwords_manager import StopwordsManager
 
 
 def test_tokenize_handles_empty_and_basic_cleaning():
@@ -139,9 +139,9 @@ def test_builtin_tokenizer_avoids_importing_jieba():
     code = (
         "import sys, types;"
         "root = sys.argv[1];"
-        "pkg = types.ModuleType('astrbot_plugin_livingmemory');"
-        "pkg.__path__ = [root]; sys.modules['astrbot_plugin_livingmemory'] = pkg;"
-        "from astrbot_plugin_livingmemory.core.processors.text_processor import TextProcessor;"
+        "pkg = types.ModuleType('astrbot_plugin_azurememory');"
+        "pkg.__path__ = [root]; sys.modules['astrbot_plugin_azurememory'] = pkg;"
+        "from astrbot_plugin_azurememory.core.processors.text_processor import TextProcessor;"
         "p = TextProcessor(tokenizer='builtin');"
         "tokens = p.tokenize('我喜欢吃火锅');"
         "assert p.tokenizer == 'builtin', p.tokenizer;"
@@ -172,7 +172,7 @@ def test_builtin_tokenizer_still_segments_ascii_words():
 async def test_async_init_warms_up_jieba_only_for_jieba_tokenizer(monkeypatch):
     from types import SimpleNamespace
 
-    from astrbot_plugin_livingmemory.core.processors import text_processor as tp_mod
+    from astrbot_plugin_azurememory.core.processors import text_processor as tp_mod
 
     init_calls = []
     fake_jieba = SimpleNamespace(

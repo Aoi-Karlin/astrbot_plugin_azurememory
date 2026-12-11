@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.astrbot_compat import Provider
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.plugin_initializer import PluginInitializer
+from astrbot_plugin_azurememory.core.astrbot_compat import Provider
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.plugin_initializer import PluginInitializer
 
 
 class _DummyProvider(Provider):
@@ -35,7 +35,7 @@ async def test_open_vector_storage_opens_main_and_graph_faiss_concurrently(
     tmp_path: Path, monkeypatch
 ):
     """主库与图谱向量库在启动期应并行打开，而非串行等待。"""
-    from astrbot_plugin_livingmemory.core import plugin_initializer as init_mod
+    from astrbot_plugin_azurememory.core import plugin_initializer as init_mod
 
     config_mgr = ConfigManager({"graph_memory": {"enabled": True}})
     initializer = PluginInitializer(

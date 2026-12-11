@@ -5,10 +5,10 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from astrbot_plugin_livingmemory.core.managers.memory_engine_recall import (
+from astrbot_plugin_azurememory.core.managers.memory_engine_recall import (
     _clone_hybrid_results,
 )
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridResult
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridResult
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 COMPAT_MODULE = (PLUGIN_ROOT / "core" / "astrbot_compat.py").resolve()
@@ -73,11 +73,11 @@ def test_clone_hybrid_results_isolates_nested_metadata_and_breakdown() -> None:
 
 def test_memory_engine_uses_service_composition_instead_of_mixins(tmp_path) -> None:
     """MemoryEngine must compose domain services + RecallCache rather than inheriting mixins."""
-    from astrbot_plugin_livingmemory.core.managers.engine_context import (
+    from astrbot_plugin_azurememory.core.managers.engine_context import (
         EngineService,
         RecallCache,
     )
-    from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
+    from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
 
     assert MemoryEngine.__bases__ == (object,)
 

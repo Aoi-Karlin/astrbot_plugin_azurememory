@@ -6,17 +6,17 @@ import time
 import aiosqlite
 import pytest
 
-from astrbot_plugin_livingmemory.core.managers.memory_engine_crud import (
+from astrbot_plugin_azurememory.core.managers.memory_engine_crud import (
     MemoryEngineCrudMixin,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine_agentic import (
+from astrbot_plugin_azurememory.core.managers.memory_engine_agentic import (
     MemoryEngineAgenticMixin,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine_recall import (
+from astrbot_plugin_azurememory.core.managers.memory_engine_recall import (
     MemoryEngineRecallMixin,
 )
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridResult
-from astrbot_plugin_livingmemory.core.utils import format_memories_for_injection
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridResult
+from astrbot_plugin_azurememory.core.utils import format_memories_for_injection
 
 
 class _RecallEngine(

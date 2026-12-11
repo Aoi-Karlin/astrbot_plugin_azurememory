@@ -5,10 +5,10 @@ from __future__ import annotations
 import pytest
 from quart import Quart
 
-from astrbot_plugin_livingmemory.core.page_api_modules.memory_handler import (
+from astrbot_plugin_azurememory.core.page_api_modules.memory_handler import (
     MemoryHandler,
 )
-from astrbot_plugin_livingmemory.core.page_api_modules.utils import PageApiUtils
+from astrbot_plugin_azurememory.core.page_api_modules.utils import PageApiUtils
 
 from tests.real_engine_support import close_engine, make_engine
 

@@ -7,12 +7,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.models.conversation_models import Message
-from astrbot_plugin_livingmemory.core.processors import (
+from astrbot_plugin_azurememory.core.models.conversation_models import Message
+from astrbot_plugin_azurememory.core.processors import (
     memory_processor as processor_module,
 )
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
-from astrbot_plugin_livingmemory.core.prompts import prompt_manager
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.core.prompts import prompt_manager
 
 
 @pytest.fixture
@@ -65,7 +65,7 @@ def test_repair_only_escapes_controls_inside_strings(processor):
 
 def test_repairable_json_still_parses_end_to_end():
     """可修复的 JSON 仍应正常解析，不会被当作解析失败。"""
-    from astrbot_plugin_livingmemory.core.processors.memory_processor_parse import (
+    from astrbot_plugin_azurememory.core.processors.memory_processor_parse import (
         parse_llm_response,
     )
 

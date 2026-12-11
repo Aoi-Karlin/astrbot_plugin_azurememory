@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from astrbot_plugin_livingmemory.core import i18n_backend
+from astrbot_plugin_azurememory.core import i18n_backend
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +36,7 @@ def test_backend_ja_translations_load() -> None:
             last_update="now",
             db_size=1.5,
         )
-        assert "LivingMemory ステータスレポート" in report
+        assert "Azure Memory ステータスレポート" in report
         assert "3" in report
     finally:
         i18n_backend.init("zh")

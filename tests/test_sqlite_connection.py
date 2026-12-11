@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 
 import pytest
-from astrbot_plugin_livingmemory.storage import sqlite_connection
+from astrbot_plugin_azurememory.storage import sqlite_connection
 
 
 @pytest.fixture(autouse=True)

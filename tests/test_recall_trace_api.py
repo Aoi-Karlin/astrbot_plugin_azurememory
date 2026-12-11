@@ -9,13 +9,13 @@ from unittest.mock import AsyncMock
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.page_api import PAGE_API_PREFIX, PluginPageApi
-from astrbot_plugin_livingmemory.core.retrieval.recall_trace import RecallTraceRecorder
+from astrbot_plugin_azurememory.core.page_api import PAGE_API_PREFIX, PluginPageApi
+from astrbot_plugin_azurememory.core.retrieval.recall_trace import RecallTraceRecorder
 
 
 @contextmanager
 def _patch_trace_request(args: dict | None = None):
-    import astrbot_plugin_livingmemory.core.page_api_modules.trace_handler as mod
+    import astrbot_plugin_azurememory.core.page_api_modules.trace_handler as mod
 
     old = mod.request
     mod.request = SimpleNamespace(args=args or {})

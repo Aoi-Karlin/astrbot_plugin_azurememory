@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from astrbot.api.platform import MessageType
 
-from astrbot_plugin_livingmemory.core.passive_group_capture import (
+from astrbot_plugin_azurememory.core.passive_group_capture import (
     PassiveGroupCaptureFilter,
     is_plugin_enabled_for_session,
     is_session_enabled,
@@ -196,7 +196,7 @@ def test_passive_group_capture_filter_allows_whitelisted_group():
 
 
 def test_passive_group_capture_filter_real_registration_constructor_uses_active_plugin():
-    from astrbot_plugin_livingmemory.core.passive_group_capture import (
+    from astrbot_plugin_azurememory.core.passive_group_capture import (
         set_active_plugin,
     )
 
@@ -216,11 +216,11 @@ def test_passive_group_capture_filter_real_registration_constructor_uses_active_
 @pytest.mark.asyncio
 async def test_passive_group_capture_skips_session_disabled_plugin():
     with patch(
-        "astrbot_plugin_livingmemory.core.passive_group_capture.sp.get_async",
+        "astrbot_plugin_azurememory.core.passive_group_capture.sp.get_async",
         new=AsyncMock(
             return_value={
                 "aiocqhttp:GroupMessage:group-1": {
-                    "disabled_plugins": ["LivingMemory"]
+                    "disabled_plugins": ["Azure Memory"]
                 }
             }
         ),
@@ -234,7 +234,7 @@ async def test_passive_group_capture_skips_session_disabled_plugin():
 @pytest.mark.asyncio
 async def test_passive_group_capture_skips_disabled_session():
     with patch(
-        "astrbot_plugin_livingmemory.core.passive_group_capture.sp.get_async",
+        "astrbot_plugin_azurememory.core.passive_group_capture.sp.get_async",
         new=AsyncMock(return_value={"session_enabled": False}),
     ):
         assert (
@@ -245,7 +245,7 @@ async def test_passive_group_capture_skips_disabled_session():
 @pytest.mark.asyncio
 async def test_passive_group_capture_allows_session_without_disable():
     with patch(
-        "astrbot_plugin_livingmemory.core.passive_group_capture.sp.get_async",
+        "astrbot_plugin_azurememory.core.passive_group_capture.sp.get_async",
         new=AsyncMock(return_value={}),
     ):
         assert (

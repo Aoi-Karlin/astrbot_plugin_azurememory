@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from astrbot.api.platform import MessageType
 
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.event_handler import EventHandler
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.event_handler import EventHandler
 
 POLICY_HEADER = "<Agent-Recall-Policy>"
 POLICY_FOOTER = "</Agent-Recall-Policy>"
@@ -94,7 +94,7 @@ def _policy_parts(req):
 
 def _run(handler, event, req):
     with patch(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         new_callable=AsyncMock,
         return_value=None,
     ):
@@ -264,7 +264,7 @@ class TestPolicyInjection:
 
 @pytest.mark.asyncio
 async def test_policy_uses_the_actual_deep_read_cursor_schema():
-    from astrbot_plugin_livingmemory.core.tools.memory_read_tool import MemoryReadTool
+    from astrbot_plugin_azurememory.core.tools.memory_read_tool import MemoryReadTool
 
     handler, _, _ = _make_handler(
         {"enable_recall_tool": True, "enable_agentic_recall_beta": True}, top_k=0
@@ -310,13 +310,13 @@ class TestPromptCatalogBetaVisibility:
 
     @pytest.mark.asyncio
     async def test_beta_off_prompt_catalog_has_no_beta_editor(self, tmp_path):
-        from astrbot_plugin_livingmemory.core.page_api_modules.prompt_handler import (
+        from astrbot_plugin_azurememory.core.page_api_modules.prompt_handler import (
             PromptHandler,
         )
-        from astrbot_plugin_livingmemory.core.page_api_modules.utils import (
+        from astrbot_plugin_azurememory.core.page_api_modules.utils import (
             PageApiUtils,
         )
-        from astrbot_plugin_livingmemory.core.prompts.prompt_manager import (
+        from astrbot_plugin_azurememory.core.prompts.prompt_manager import (
             init_prompt_manager,
         )
 
@@ -334,13 +334,13 @@ class TestPromptCatalogBetaVisibility:
 
     @pytest.mark.asyncio
     async def test_beta_on_prompt_catalog_shows_beta_editor(self, tmp_path):
-        from astrbot_plugin_livingmemory.core.page_api_modules.prompt_handler import (
+        from astrbot_plugin_azurememory.core.page_api_modules.prompt_handler import (
             PromptHandler,
         )
-        from astrbot_plugin_livingmemory.core.page_api_modules.utils import (
+        from astrbot_plugin_azurememory.core.page_api_modules.utils import (
             PageApiUtils,
         )
-        from astrbot_plugin_livingmemory.core.prompts.prompt_manager import (
+        from astrbot_plugin_azurememory.core.prompts.prompt_manager import (
             init_prompt_manager,
         )
 

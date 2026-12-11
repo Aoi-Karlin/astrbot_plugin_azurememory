@@ -2,16 +2,16 @@
 Tests for plugin exception hierarchy.
 """
 
-from astrbot_plugin_livingmemory.core.base.exceptions import (
+from astrbot_plugin_azurememory.core.base.exceptions import (
     ConfigurationError,
     InitializationError,
-    LivingMemoryException,
+    AzureMemoryException,
     ProviderNotReadyError,
 )
 
 
 def test_living_memory_exception_fields() -> None:
-    exc = LivingMemoryException("boom", "E_TEST")
+    exc = AzureMemoryException("boom", "E_TEST")
     assert str(exc) == "boom"
     assert exc.message == "boom"
     assert exc.error_code == "E_TEST"
@@ -24,6 +24,6 @@ def test_specialized_exception_error_codes() -> None:
 
 
 def test_exception_inheritance() -> None:
-    assert issubclass(InitializationError, LivingMemoryException)
-    assert issubclass(ProviderNotReadyError, LivingMemoryException)
-    assert issubclass(ConfigurationError, LivingMemoryException)
+    assert issubclass(InitializationError, AzureMemoryException)
+    assert issubclass(ProviderNotReadyError, AzureMemoryException)
+    assert issubclass(ConfigurationError, AzureMemoryException)

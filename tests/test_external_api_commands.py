@@ -7,8 +7,8 @@ import re
 from pathlib import Path
 
 import pytest
-from astrbot_plugin_livingmemory.core.command_handler import CommandHandler
-from astrbot_plugin_livingmemory.core.external_api import ExternalApiService
+from astrbot_plugin_azurememory.core.command_handler import CommandHandler
+from astrbot_plugin_azurememory.core.external_api import ExternalApiService
 
 from .external_api_support import FakeMemoryEngine, make_config
 

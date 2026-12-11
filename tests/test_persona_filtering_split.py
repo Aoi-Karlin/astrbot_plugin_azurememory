@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.memory_scope import resolve_event_memory_access
+from astrbot_plugin_azurememory.core.memory_scope import resolve_event_memory_access
 
 
 class _Event:
@@ -47,7 +47,7 @@ async def test_persona_filtering_off_keeps_write_persona_but_drops_recall_filter
     monkeypatch,
 ):
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         AsyncMock(return_value="persona-a"),
     )
 
@@ -64,7 +64,7 @@ async def test_persona_filtering_off_keeps_write_persona_but_drops_recall_filter
 @pytest.mark.asyncio
 async def test_persona_filtering_on_filters_both_paths(monkeypatch):
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         AsyncMock(return_value="persona-a"),
     )
 
@@ -79,7 +79,7 @@ async def test_persona_filtering_on_filters_both_paths(monkeypatch):
 @pytest.mark.asyncio
 async def test_persona_filtering_off_without_resolvable_persona(monkeypatch):
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         AsyncMock(return_value=None),
     )
 

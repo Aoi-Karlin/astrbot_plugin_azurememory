@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 
 import pytest
-from astrbot_plugin_livingmemory.core.external_api import (
+from astrbot_plugin_azurememory.core.external_api import (
     MAX_CONTENT_CHARS,
     MAX_QUERY_CHARS,
     ExternalApiService,
 )
-from astrbot_plugin_livingmemory.storage.external_api_store import (
+from astrbot_plugin_azurememory.storage.external_api_store import (
     ExternalApiStore,
     hash_api_key,
 )

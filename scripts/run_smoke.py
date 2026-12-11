@@ -1,4 +1,4 @@
-"""Run the LivingMemory smoke test suite."""
+"""Run the Azure Memory smoke test suite."""
 
 from __future__ import annotations
 

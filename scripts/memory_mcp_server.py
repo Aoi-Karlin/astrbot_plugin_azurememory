@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MCP stdio bridge for the LivingMemory external memory API.
+"""MCP stdio bridge for the Azure Memory external memory API.
 
 This bridge is dependency-free (Python standard library only) so agent
 terminals such as Codex, WorkBuddy or Qoder can attach the plugin's memory as an
@@ -40,7 +40,7 @@ ENV_API_KEY = "LIVINGMEMORY_API_KEY"
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "search_memory",
-        "description": "Search long-term memories stored by the LivingMemory plugin.",
+        "description": "Search long-term memories stored by the Azure Memory plugin.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -63,7 +63,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "save_memory",
-        "description": "Store one memory through the LivingMemory write pipeline.",
+        "description": "Store one memory through the Azure Memory write pipeline.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -171,7 +171,7 @@ def api_request(method: str, path: str, payload: dict | None = None) -> dict:
         ) from exc
     except urllib.error.URLError as exc:
         raise BridgeError(
-            f"Cannot reach LivingMemory API at {url}: {exc.reason}",
+            f"Cannot reach Azure Memory API at {url}: {exc.reason}",
             code="network_error",
         ) from exc
     try:

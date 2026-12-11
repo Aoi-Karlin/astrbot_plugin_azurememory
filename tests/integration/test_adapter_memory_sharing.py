@@ -4,13 +4,13 @@ import asyncio
 import time
 
 import pytest_asyncio
-from astrbot_plugin_livingmemory.core.models.memory_atom import MemoryAtom
+from astrbot_plugin_azurememory.core.models.memory_atom import MemoryAtom
 
 import pytest
 
 from astrbot.core.db.vec_db.faiss_impl.vec_db import FaissVecDB
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.memory_scope import (
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.memory_scope import (
     adapter_access,
     GLOBAL_MEMORY_SCOPE,
 )
@@ -247,7 +247,7 @@ async def test_vector_adapter_candidates_are_selected_before_the_global_expansio
         "INSERT INTO documents(id, doc_id, text, metadata) VALUES(?,?,?,?)", rows
     )
     await engine.db_connection.commit()
-    from astrbot_plugin_livingmemory.core.faiss_async_persist import (
+    from astrbot_plugin_azurememory.core.faiss_async_persist import (
         install_async_persist,
     )
 
@@ -266,8 +266,8 @@ async def test_search_tool_crosses_adapters_when_legacy_session_filtering_is_dis
 ):
     import json
     from types import SimpleNamespace
-    from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-    from astrbot_plugin_livingmemory.core.tools.memory_search_tool import (
+    from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+    from astrbot_plugin_azurememory.core.tools.memory_search_tool import (
         MemorySearchTool,
     )
 

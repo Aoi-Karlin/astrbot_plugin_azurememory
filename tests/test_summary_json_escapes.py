@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from astrbot_plugin_livingmemory.core.processors.memory_processor_parse import (
+from astrbot_plugin_azurememory.core.processors.memory_processor_parse import (
     parse_llm_response,
     try_fix_json,
 )

@@ -12,7 +12,7 @@ import faiss
 import numpy as np
 import pytest
 
-from astrbot_plugin_livingmemory.core.validators.index_maintenance import IndexValidator
+from astrbot_plugin_azurememory.core.validators.index_maintenance import IndexValidator
 
 
 class _DummyTextProcessor:

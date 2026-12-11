@@ -5,11 +5,11 @@ from unittest.mock import AsyncMock, Mock
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.event_handler_modules.memory_reflection_storage import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.event_handler_modules.memory_reflection_storage import (
     MemoryReflectionStorageMixin,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
 
 from .test_memory_engine import _FakeFaissDB
 

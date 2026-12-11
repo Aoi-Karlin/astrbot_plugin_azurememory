@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from astrbot.api.platform import MessageType
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.command_handler import CommandHandler
-from astrbot_plugin_livingmemory.core.event_handler import EventHandler
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.command_handler import CommandHandler
+from astrbot_plugin_azurememory.core.event_handler import EventHandler
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
 
 from tests.test_graph_memory import _FakeFaissDB
 
@@ -180,7 +180,7 @@ async def test_smoke_event_recall_injects_memory_into_prompt(tmp_path: Path):
         req = _make_request("who is alice?")
 
         with patch(
-            "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+            "astrbot_plugin_azurememory.core.utils.get_persona_id",
             new_callable=AsyncMock,
         ) as get_persona:
             get_persona.return_value = PERSONA_ID

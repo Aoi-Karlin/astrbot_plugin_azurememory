@@ -7,12 +7,12 @@ from pathlib import Path
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.models.graph_models import (
+from astrbot_plugin_azurememory.core.models.graph_models import (
     GraphEdge,
     GraphEntry,
     GraphNode,
 )
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
 
 @pytest.mark.asyncio

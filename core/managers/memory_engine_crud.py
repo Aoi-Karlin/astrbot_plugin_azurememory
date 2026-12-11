@@ -910,6 +910,102 @@ class MemoryCrudService(EngineService):
                     exc_info=True,
                 )
 
+    async def add_memory_relation(
+        self,
+        new_memory_id: int,
+        old_memory_id: int,
+        relation: str,
+        confidence: float = 0.5,
+        prediction_error: float = 0.0,
+        reason: str = "",
+    ) -> None:
+        """Record one typed relation between memories (idempotent).
+
+        Args:
+            new_memory_id: Newly written memory id.
+            old_memory_id: Related old memory id.
+            relation: One of the relation taxonomy values.
+            confidence: Classifier confidence.
+            prediction_error: Difference between new evidence and old belief.
+            reason: Short human-readable reason.
+        """
+        async with self._write_transaction() as connection:
+            await connection.execute(
+                "INSERT INTO memory_relations(new_memory_id, old_memory_id, relation, "
+                "confidence, prediction_error, reason, created_at) "
+                "VALUES(?,?,?,?,?,?,?) "
+                "ON CONFLICT(new_memory_id, old_memory_id, relation) DO UPDATE SET "
+                "confidence=excluded.confidence, prediction_error=excluded.prediction_error, "
+                "reason=excluded.reason, created_at=excluded.created_at",
+                (
+                    int(new_memory_id),
+                    int(old_memory_id),
+                    str(relation),
+                    max(0.0, min(1.0, float(confidence))),
+                    max(0.0, min(1.0, float(prediction_error))),
+                    str(reason or "")[:200],
+                    time.time(),
+                ),
+            )
+
+    async def apply_belief_update(
+        self,
+        scope: str,
+        persona_id: str,
+        hypothesis: str,
+        direction: str,
+        evidence_memory_id: int | None = None,
+        prediction_error: float = 0.0,
+    ) -> None:
+        """Update a cognitive belief with a Rescorla-Wagner style rule.
+
+        Args:
+            scope: Memory scope.
+            persona_id: Persona id.
+            hypothesis: Belief text.
+            direction: ``support``, ``contradict`` or ``condition``.
+            evidence_memory_id: Memory that supplied the evidence.
+            prediction_error: Difference between observation and expectation.
+        """
+        hypothesis_text = " ".join(str(hypothesis or "").split())[:120]
+        if not hypothesis_text or not scope:
+            return
+        alpha = float(self.config.get("belief_alpha", 0.2) or 0.2)
+        beta = float(self.config.get("belief_beta", 0.2) or 0.2)
+        async with self._write_transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT confidence FROM memory_beliefs "
+                "WHERE scope=? AND persona_id=? AND hypothesis=?",
+                (scope, str(persona_id or ""), hypothesis_text),
+            )
+            row = await cursor.fetchone()
+            confidence = float(row[0]) if row else 0.5
+            if direction == "support":
+                confidence += alpha * (1.0 - confidence)
+            elif direction == "contradict":
+                confidence -= beta * confidence
+            elif direction == "condition":
+                confidence = max(confidence, 0.55)
+            confidence = max(0.05, min(0.98, confidence))
+            await connection.execute(
+                "INSERT INTO memory_beliefs(scope, persona_id, hypothesis, confidence, "
+                "conditions, evidence_memory_id, prediction_error, updated_at) "
+                "VALUES(?,?,?,?,?,?,?,?) "
+                "ON CONFLICT(scope, persona_id, hypothesis) DO UPDATE SET "
+                "confidence=excluded.confidence, evidence_memory_id=excluded.evidence_memory_id, "
+                "prediction_error=excluded.prediction_error, updated_at=excluded.updated_at",
+                (
+                    scope,
+                    str(persona_id or ""),
+                    hypothesis_text,
+                    confidence,
+                    "",
+                    int(evidence_memory_id) if evidence_memory_id else None,
+                    max(0.0, min(1.0, float(prediction_error))),
+                    time.time(),
+                ),
+            )
+
     async def _delete_graph_and_atoms_for_batch(self, memory_ids: list[int]) -> None:
         if not memory_ids:
             return
@@ -932,7 +1028,7 @@ class MemoryCrudService(EngineService):
         for row in rows:
             trigger_name = row[0]
             await connection.execute(f'DROP TRIGGER IF EXISTS "{trigger_name}"')
-            logger.warning(f"已清理旧 LivingMemory FTS 触发器: {trigger_name}")
+            logger.warning(f"已清理旧 Azure Memory FTS 触发器: {trigger_name}")
 
 
 MemoryEngineCrudMixin = MemoryCrudService

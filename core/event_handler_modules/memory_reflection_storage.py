@@ -56,6 +56,79 @@ class MemoryReflectionStorageMixin:
             if engine is None:
                 return None, False, None
 
+            relation_decisions: list[Any] = []
+            belief_updates: list[dict[str, str]] = []
+            try:
+                relations_enabled = bool(
+                    self.config_manager.get("memory_relations.enabled", False)
+                )
+                if relations_enabled and self.memory_processor is not None:
+                    max_candidates = int(
+                        self.config_manager.get(
+                            "memory_relations.max_candidates", 8
+                        )
+                        or 8
+                    )
+                    candidates = await engine.search_memories(
+                        content,
+                        k=max(3, min(8, max_candidates)),
+                        session_id=memory_scope,
+                        persona_id=persona_id,
+                    )
+                    candidates = [
+                        item
+                        for item in candidates
+                        if int(getattr(item, "doc_id", 0) or 0) > 0
+                        and (getattr(item, "metadata", {}) or {}).get("source")
+                        != "astator"
+                    ]
+                    if candidates:
+                        from ..relations.relation_classifier import (
+                            RelationClassifier,
+                        )
+
+                        classifier = RelationClassifier(
+                            self.memory_processor._call_llm_with_retry,
+                            {
+                                "max_candidates": max_candidates,
+                            },
+                        )
+                        decision = await classifier.classify(
+                            content, metadata, candidates
+                        )
+                        relation_decisions = decision.relations
+                        belief_updates = decision.belief_updates
+                        duplicate = next(
+                            (
+                                item
+                                for item in relation_decisions
+                                if item.relation == "DUPLICATES"
+                            ),
+                            None,
+                        )
+                        if duplicate is not None:
+                            merged_id = await engine.merge_duplicate_memory(
+                                int(duplicate.old_id),
+                                content=content,
+                                importance=importance,
+                                metadata=metadata,
+                                atoms=atoms,
+                                source_messages=source_messages,
+                            )
+                            if merged_id is not None:
+                                return (
+                                    int(merged_id),
+                                    False,
+                                    float(duplicate.confidence or 0.0),
+                                )
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.warning(
+                    f"[{session_id}] 记忆关系分类失败，回退到原有去重逻辑",
+                    exc_info=True,
+                )
+
             enabled = True
             threshold = 0.92
             limit = 5
@@ -122,6 +195,56 @@ class MemoryReflectionStorageMixin:
                 source_messages=source_messages,
                 embedding=embedding,
             )
+            if relation_decisions:
+                auto_threshold = float(
+                    self.config_manager.get(
+                        "memory_relations.auto_supersede_confidence", 0.8
+                    )
+                    or 0.8
+                )
+                for decision in relation_decisions:
+                    try:
+                        if (
+                            decision.relation == "SUPERSEDES"
+                            and decision.confidence >= auto_threshold
+                        ):
+                            await engine.mark_memories_superseded(
+                                [int(decision.old_id)], memory_id
+                            )
+                        await engine.add_memory_relation(
+                            memory_id,
+                            int(decision.old_id),
+                            decision.relation,
+                            decision.confidence,
+                            decision.prediction_error,
+                            decision.reason,
+                        )
+                    except Exception:
+                        logger.warning(
+                            f"[{session_id}] 记忆关系落库失败: {decision}",
+                            exc_info=True,
+                        )
+            for belief in belief_updates:
+                try:
+                    await engine.apply_belief_update(
+                        memory_scope,
+                        str(persona_id or ""),
+                        belief["hypothesis"],
+                        belief["direction"],
+                        memory_id,
+                        max(
+                            (
+                                item.prediction_error
+                                for item in relation_decisions
+                            ),
+                            default=0.0,
+                        ),
+                    )
+                except Exception:
+                    logger.warning(
+                        f"[{session_id}] 信念更新失败: {belief}",
+                        exc_info=True,
+                    )
             return memory_id, True, None
 
     def _profile_manager(self):

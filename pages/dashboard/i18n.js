@@ -25,7 +25,7 @@
     "common.perPage100": "100 条/页",
     "common.enabled": "已启用",
     "common.disabled": "未启用",
-    "page.title": "LivingMemory 控制台",
+    "page.title": "Azure Memory 控制台",
     "header.lang": "语言",
     "language.toast": "语言：{0}",
     "header.theme": "外观与主题",

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.event_handler_modules.memory_reflection import (
+from astrbot_plugin_azurememory.core.event_handler_modules.memory_reflection import (
     MemoryReflection,
 )
 

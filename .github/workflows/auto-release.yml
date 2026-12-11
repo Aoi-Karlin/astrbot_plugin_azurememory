@@ -83,7 +83,7 @@ jobs:
           )
           if section is None:
               raise SystemExit(f"Missing CHANGELOG.md section for {version}")
-          notes = f"## LivingMemory {version}\n\n" + section.group(1).strip()
+          notes = f"## Azure Memory {version}\n\n" + section.group(1).strip()
           notes += (
               "\n\n---\n"
               f"**Full Changelog**: https://github.com/{repository}/compare/{previous}...{version}\n"
@@ -105,7 +105,7 @@ jobs:
         with:
           tag_name: ${{ needs.check-version.outputs.new_version }}
           target_commitish: ${{ github.sha }}
-          name: LivingMemory ${{ needs.check-version.outputs.new_version }}
+          name: Azure Memory ${{ needs.check-version.outputs.new_version }}
           body_path: release-notes.md
           draft: false
           prerelease: ${{ steps.prerelease.outputs.value == 'true' }}

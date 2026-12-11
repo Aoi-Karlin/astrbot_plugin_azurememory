@@ -8,16 +8,16 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
-from astrbot_plugin_livingmemory.core.base.exceptions import (
+from astrbot_plugin_azurememory.core.base.exceptions import (
     LowQualityMemoryError,
     MemoryParseError,
 )
-from astrbot_plugin_livingmemory.core.models.conversation_models import Message
-from astrbot_plugin_livingmemory.core.processors.memory_processor import (
+from astrbot_plugin_azurememory.core.models.conversation_models import Message
+from astrbot_plugin_azurememory.core.processors.memory_processor import (
     MemoryProcessor,
     get_low_quality_rejection_count,
 )
-from astrbot_plugin_livingmemory.core.prompts.prompt_manager import (
+from astrbot_plugin_azurememory.core.prompts.prompt_manager import (
     get_prompt_manager,
     init_prompt_manager,
 )
@@ -512,7 +512,7 @@ def test_build_memory_from_structured_data_uses_standard_storage_format():
     content, metadata, importance = processor.build_memory_from_structured_data(
         {
             "summary": "用户希望主动记忆工具复用自动总结格式",
-            "topics": ["LivingMemory", "主动记忆"],
+            "topics": ["Azure Memory", "主动记忆"],
             "key_facts": ["主动记忆应复用 MemoryProcessor 格式化流程"],
             "sentiment": "neutral",
             "importance": 0.8,
@@ -523,7 +523,7 @@ def test_build_memory_from_structured_data_uses_standard_storage_format():
 
     assert content == metadata["canonical_summary"]
     assert metadata["persona_summary"] == "用户希望主动记忆工具复用自动总结格式"
-    assert metadata["topics"] == ["LivingMemory", "主动记忆"]
+    assert metadata["topics"] == ["Azure Memory", "主动记忆"]
     assert metadata["key_facts"] == ["主动记忆应复用 MemoryProcessor 格式化流程"]
     assert metadata["sentiment"] == "neutral"
     assert metadata["interaction_type"] == "private_chat"
@@ -887,7 +887,7 @@ class _StreamLLMProvider:
 async def _call_without_backoff(processor):
     """调用 _call_llm_with_retry，并跳过真实退避等待。"""
     with patch(
-        "astrbot_plugin_livingmemory.core.processors.memory_processor.asyncio.sleep",
+        "astrbot_plugin_azurememory.core.processors.memory_processor.asyncio.sleep",
         new_callable=AsyncMock,
     ) as sleep:
         text = await processor._call_llm_with_retry("prompt", "system")
@@ -984,7 +984,7 @@ async def test_non_stream_call_records_provider_usage(monkeypatch):
     processor = MemoryProcessor(llm_provider=provider, context=None)
     recorded: list[tuple] = []
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.processors.memory_processor.record_llm_usage",
+        "astrbot_plugin_azurememory.core.processors.memory_processor.record_llm_usage",
         lambda usage, **kwargs: recorded.append((usage, kwargs)),
     )
 
@@ -1015,7 +1015,7 @@ async def test_stream_call_records_final_chunk_usage(monkeypatch):
     )
     recorded: list[tuple] = []
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.processors.memory_processor.record_llm_usage",
+        "astrbot_plugin_azurememory.core.processors.memory_processor.record_llm_usage",
         lambda usage, **kwargs: recorded.append((usage, kwargs)),
     )
 
@@ -1041,7 +1041,7 @@ async def test_stream_call_records_final_chunk_usage(monkeypatch):
 
 
 def _profile_processor():
-    from astrbot_plugin_livingmemory.core.processors.memory_processor import (
+    from astrbot_plugin_azurememory.core.processors.memory_processor import (
         MemoryProcessor,
     )
 

@@ -182,7 +182,7 @@
     const data = JSON.stringify({ style, mode, custom, css }, null, 2);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-    link.download = "livingmemory-theme.json";
+    link.download = "azurememory-theme.json";
     link.click();
     URL.revokeObjectURL(link.href);
   }

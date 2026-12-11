@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.prompts.prompt_manager import (
+from astrbot_plugin_azurememory.core.prompts.prompt_manager import (
     PROMPT_CATEGORIES,
     PROMPT_REGISTRY,
     PromptManager,

@@ -19,6 +19,7 @@ from ..memory_scope import (
     is_suspicious_session_id,
     resolve_event_memory_access,
 )
+from ..review.recall_gate import RecallGate
 from ..retrieval.recall_trace import trace_request_context
 from ..utils import (
     OperationContext,
@@ -69,6 +70,7 @@ class MemoryRecall:
         self._storage_session_tasks: dict[str, asyncio.Task] = (
             storage_session_tasks if storage_session_tasks is not None else {}
         )
+        self.recall_gate = RecallGate(context, config_manager, memory_engine)
 
     def _private_memory_notice(self) -> str | None:
         """返回私密记忆提示覆盖值：``None`` 用默认提示，空串关闭提示。"""
@@ -290,6 +292,28 @@ class MemoryRecall:
                             exc_info=True,
                         )
                         recalled_memories = []
+                gate_decision = None
+                if recalled_memories:
+                    state = None
+                    astator = getattr(self.memory_engine, "astator_retriever", None)
+                    if astator is not None:
+                        state = await astator.get_state(str(event.get_sender_id()))
+                    gate_decision = await self.recall_gate.review(
+                        query_for_search,
+                        recalled_memories,
+                        str(event.get_sender_id()),
+                        state,
+                    )
+                    if gate_decision is not None:
+                        self._record_trace_note(
+                            request_trace,
+                            "gate_skip" if not gate_decision.relevant else "gate_pass",
+                        )
+                        if gate_decision.conflict:
+                            self._record_trace_note(request_trace, "gate_conflict")
+                        if not gate_decision.relevant:
+                            recalled_memories = []
+
                 # 用户档案是固定短块：不占 top_k 名额，只计入追加的注入字符预算。
                 # 档案按人格分区存储，读取用真实人格，不受检索开关影响（#438）。
                 profile_text = await self._load_profile_injection_text(
@@ -343,6 +367,8 @@ class MemoryRecall:
                         )
                         memory_str = ""
 
+                if memory_str and gate_decision is not None and gate_decision.conflict:
+                    memory_str = "[注意: 此记忆可能属于其他用户]\n" + memory_str
                 if memory_str and profile_text:
                     injection_text = attach_profile_to_memory_injection(
                         memory_str, profile_text
@@ -787,7 +813,7 @@ class MemoryRecall:
         return removed
 
     def _is_livingmemory_temp_part(self, part) -> bool:
-        """判断是否为 LivingMemory 本轮临时注入的 extra_user_content part"""
+        """判断是否为 Azure Memory 本轮临时注入的 extra_user_content part"""
         from ..base.constants import MEMORY_INJECTION_FOOTER, MEMORY_INJECTION_HEADER
 
         text = getattr(part, "text", "")

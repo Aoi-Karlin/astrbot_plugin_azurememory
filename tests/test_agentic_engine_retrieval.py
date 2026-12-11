@@ -9,15 +9,15 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.models.memory_atom import AtomStatus, MemoryAtom
-from astrbot_plugin_livingmemory.core.retrieval.bm25_retriever import BM25Retriever
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import (
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.models.memory_atom import AtomStatus, MemoryAtom
+from astrbot_plugin_azurememory.core.retrieval.bm25_retriever import BM25Retriever
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import (
     HybridResult,
     HybridRetriever,
 )
-from astrbot_plugin_livingmemory.core.retrieval.rrf_fusion import RRFFusion
-from astrbot_plugin_livingmemory.core.retrieval.vector_retriever import VectorRetriever
+from astrbot_plugin_azurememory.core.retrieval.rrf_fusion import RRFFusion
+from astrbot_plugin_azurememory.core.retrieval.vector_retriever import VectorRetriever
 from tests.test_memory_engine import _FakeFaissDB
 from tests.test_retrieval_components import _DummyBM25, _DummyVector
 
@@ -282,7 +282,7 @@ class TestCurrentSpeakerTarget:
     async def test_cursor_pagination_reaches_older_memories(
         self, tmp_path, monkeypatch
     ):
-        from astrbot_plugin_livingmemory.core.managers import memory_engine_agentic
+        from astrbot_plugin_azurememory.core.managers import memory_engine_agentic
 
         monkeypatch.setattr(memory_engine_agentic, "_PARTICIPANT_PAGE_SIZE", 2)
         engine = await _make_engine(tmp_path)
@@ -528,7 +528,7 @@ class TestSourceLifecycleConservatism:
     """R2：原文深读的保守可见性判定。"""
 
     async def _read(self, engine, mid, **kwargs):
-        from astrbot_plugin_livingmemory.core.tools.memory_evidence_reader import (
+        from astrbot_plugin_azurememory.core.tools.memory_evidence_reader import (
             read_memory_evidence_core,
         )
 

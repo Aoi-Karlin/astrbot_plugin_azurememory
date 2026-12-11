@@ -14,8 +14,8 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 import pytest_asyncio
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridResult
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridResult
 
 from tests.real_engine_support import make_handler_bundle as _make_real_handler
 from tests.test_agentic_engine_retrieval import _make_engine as _make_agentic_engine
@@ -577,7 +577,7 @@ async def test_deep_read_strengthens_first_page_only(tmp_path: Path):
         _, read = _agentic_tools(engine, config=config)
         event = _agentic_event()
 
-        from astrbot_plugin_livingmemory.core.tools.agentic_recall_budget import (
+        from astrbot_plugin_azurememory.core.tools.agentic_recall_budget import (
             get_or_create_budget,
         )
 

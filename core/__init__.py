@@ -1,1 +1,1 @@
-"""LivingMemory 核心模块。"""
+"""Azure Memory 核心模块。"""

@@ -9,7 +9,7 @@
 **触发条件**: 向 `master` 推送、提交目标为 `master` 的 Pull Request，或手动触发
 
 **功能**:
-- 检出官方 AstrBot 和当前 LivingMemory 版本，复现真实插件目录结构
+- 检出官方 AstrBot 和当前 Azure Memory 版本，复现真实插件目录结构
 - 使用 Python 3.12 安装依赖
 - 运行完整单元与集成测试集
 - 同一分支有新提交时取消旧的测试任务

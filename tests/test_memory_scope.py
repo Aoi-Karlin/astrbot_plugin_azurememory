@@ -2,10 +2,10 @@
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.managers.conversation_manager import (
+from astrbot_plugin_azurememory.core.managers.conversation_manager import (
     ConversationManager,
 )
-from astrbot_plugin_livingmemory.core.memory_scope import (
+from astrbot_plugin_azurememory.core.memory_scope import (
     GLOBAL_MEMORY_SCOPE,
     is_event_memory_allowed,
     is_suspicious_session_id,
@@ -15,7 +15,7 @@ from astrbot_plugin_livingmemory.core.memory_scope import (
     resolve_memory_scope,
     resolve_sender_alias,
 )
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
 
 
 class _Event:
@@ -213,7 +213,7 @@ def test_is_suspicious_session_id_detects_leaked_errors():
 
 
 def test_shared_adapters_and_isolated_instance_scope():
-    from astrbot_plugin_livingmemory.core.memory_scope import (
+    from astrbot_plugin_azurememory.core.memory_scope import (
         adapter_access,
         adapter_sql,
         current_adapter_access,
@@ -235,7 +235,7 @@ def test_shared_adapters_and_isolated_instance_scope():
 
 
 def test_adapter_scope_preserves_existing_session_and_persona_settings():
-    from astrbot_plugin_livingmemory.core.memory_scope import (
+    from astrbot_plugin_azurememory.core.memory_scope import (
         adapter_access,
         adapter_sql,
     )
@@ -266,7 +266,7 @@ def test_adapter_scope_preserves_existing_session_and_persona_settings():
 @pytest.mark.asyncio
 async def test_adapter_access_is_task_local():
     import asyncio
-    from astrbot_plugin_livingmemory.core.memory_scope import (
+    from astrbot_plugin_azurememory.core.memory_scope import (
         adapter_access,
         current_adapter_access,
     )

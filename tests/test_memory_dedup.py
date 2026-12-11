@@ -12,15 +12,15 @@ import pytest
 from astrbot.api.provider import LLMResponse
 from astrbot.core.db.vec_db.faiss_impl.vec_db import FaissVecDB
 from astrbot.core.provider.provider import EmbeddingProvider
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.event_handler import EventHandler
-from astrbot_plugin_livingmemory.core.managers.conversation_manager import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.event_handler import EventHandler
+from astrbot_plugin_azurememory.core.managers.conversation_manager import (
     ConversationManager,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
-from astrbot_plugin_livingmemory.core.utils.json_utils import safe_json_dict
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.core.utils.json_utils import safe_json_dict
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
 
 from tests.real_engine_support import HostContext, close_handler
 

@@ -12,9 +12,9 @@ from unittest.mock import AsyncMock, Mock
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.models.memory_atom import MemoryAtom
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridResult
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.models.memory_atom import MemoryAtom
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridResult
 
 
 @dataclass
@@ -282,7 +282,7 @@ async def test_access_update_open_error_logs_sqlite_code_and_database(
                 engine.db_connection, "execute", AsyncMock(side_effect=failure.value)
             )
             patch.setattr(
-                "astrbot_plugin_livingmemory.core.managers.memory_engine_crud.logger.warning",
+                "astrbot_plugin_azurememory.core.managers.memory_engine_crud.logger.warning",
                 warning,
             )
             written = await engine._write_access_updates([1], [])
@@ -1400,7 +1400,7 @@ async def test_daily_decay_preserves_concurrent_access_updates(
     """衰减落库只改 importance/access_count，快照后并发写入的访问时间不能被覆盖。"""
     import sqlite3
 
-    import astrbot_plugin_livingmemory.core.managers.memory_engine_crud as crud_mod
+    import astrbot_plugin_azurememory.core.managers.memory_engine_crud as crud_mod
 
     db_path = tmp_path / "decay_race.db"
     engine = MemoryEngine(db_path=str(db_path), faiss_db=_FakeFaissDB(), config={})
@@ -2274,7 +2274,7 @@ class TestMemoryEngineDocumentQueries:
 @pytest.mark.asyncio
 async def test_background_task_failure_is_logged(tmp_path: Path, monkeypatch):
     """后台任务异常必须被取回并记录，不能静默丢弃。"""
-    import astrbot_plugin_livingmemory.core.managers.memory_engine as engine_mod
+    import astrbot_plugin_azurememory.core.managers.memory_engine as engine_mod
 
     engine = MemoryEngine(
         db_path=str(tmp_path / "bg_task.db"),

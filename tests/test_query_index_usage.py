@@ -15,7 +15,7 @@ from contextlib import closing
 from pathlib import Path
 
 import pytest
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
 
 from .test_memory_engine import _FakeFaissDB
 
@@ -180,7 +180,7 @@ async def test_graph_edges_neighbor_query_uses_source_and_target_indexes(
     tmp_path: Path,
 ):
     """邻居扩展和 hub 度统计必须在 source/target 两侧均命中复合索引，避免扫 status 索引。"""
-    from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+    from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
     store = GraphStore(str(tmp_path / "graph_idx.db"))
     await store.initialize()

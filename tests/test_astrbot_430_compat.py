@@ -23,14 +23,14 @@ import pytest
 from astrbot.api.platform import MessageType
 from astrbot.core.message.components import Plain
 
-from astrbot_plugin_livingmemory.core import astrbot_compat, i18n_backend
-from astrbot_plugin_livingmemory.core.command_handler import CommandHandler
-from astrbot_plugin_livingmemory.core.passive_group_capture import (
+from astrbot_plugin_azurememory.core import astrbot_compat, i18n_backend
+from astrbot_plugin_azurememory.core.command_handler import CommandHandler
+from astrbot_plugin_azurememory.core.passive_group_capture import (
     PassiveGroupCaptureFilter,
     is_plugin_enabled_for_session,
     is_session_enabled,
 )
-from astrbot_plugin_livingmemory.core.utils import get_persona_id
+from astrbot_plugin_azurememory.core.utils import get_persona_id
 from tests.real_engine_support import (
     HostContext,
     close_handler,
@@ -144,20 +144,20 @@ async def test_passive_group_capture_respects_430_blacklist_and_plugin_overrides
         get_config=lambda umo=None: {"platform_settings": {"id_blacklist": ["group-430"]}}
     )
     ctx_disabled_plugin = SimpleNamespace(
-        get_config=lambda umo=None: {"disabled_plugins": ["astrbot_plugin_livingmemory"]}
+        get_config=lambda umo=None: {"disabled_plugins": ["astrbot_plugin_azurememory"]}
     )
     ctx_plugin_set_excluded = SimpleNamespace(
         get_config=lambda umo=None: {"plugin_set": ["other_plugin"]}
     )
     ctx_plugin_set_included = SimpleNamespace(
-        get_config=lambda umo=None: {"plugin_set": ["LivingMemory"]}
+        get_config=lambda umo=None: {"plugin_set": ["Azure Memory"]}
     )
     ctx_plugin_set_wildcard = SimpleNamespace(
         get_config=lambda umo=None: {"plugin_set": ["*"]}
     )
 
     with patch(
-        "astrbot_plugin_livingmemory.core.passive_group_capture.sp.get_async",
+        "astrbot_plugin_azurememory.core.passive_group_capture.sp.get_async",
         new=AsyncMock(return_value={}),
     ):
         assert await is_session_enabled(umo, context=ctx_blacklisted_umo) is False
@@ -214,7 +214,7 @@ def test_passive_group_capture_filter_short_circuits_on_430_cfg() -> None:
     assert (
         filt.filter(
             event,
-            {"disabled_plugins": ["LivingMemory"]},
+            {"disabled_plugins": ["Azure Memory"]},
         )
         is False
     )
@@ -484,7 +484,7 @@ async def test_agent_wakeup_event_short_circuits_reflection_precheck(tmp_path) -
 
 @pytest.mark.asyncio
 async def test_cleanup_handles_430_conversations_alias_and_conflict_error() -> None:
-    from astrbot_plugin_livingmemory.core.base.constants import (
+    from astrbot_plugin_azurememory.core.base.constants import (
         MEMORY_INJECTION_FOOTER,
         MEMORY_INJECTION_HEADER,
     )

@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.page_api_modules import (
+from astrbot_plugin_azurememory.core.page_api_modules import (
     graph_handler as graph_handler_mod,
 )
-from astrbot_plugin_livingmemory.main import _probe_lazy_dependencies
+from astrbot_plugin_azurememory.main import _probe_lazy_dependencies
 
 
 def test_importing_main_does_not_load_networkx():
@@ -22,7 +22,7 @@ def test_importing_main_does_not_load_networkx():
         "_ensure_plugin_package_alias(); "
         "_install_optional_dependency_stubs(); "
         "_install_astrbot_stubs(); "
-        "import astrbot_plugin_livingmemory.main; "
+        "import astrbot_plugin_azurememory.main; "
         "assert 'networkx' not in sys.modules, 'networkx loaded eagerly'"
     )
     proc = subprocess.run(

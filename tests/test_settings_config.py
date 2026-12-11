@@ -10,12 +10,12 @@ import aiosqlite
 import pytest
 from quart import Quart
 
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.page_api_modules.settings_handler import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.page_api_modules.settings_handler import (
     SettingsHandler,
 )
-from astrbot_plugin_livingmemory.core.page_api_modules.utils import PageApiUtils
-from astrbot_plugin_livingmemory.core.managers.adapter_migrator import AdapterMigrator
+from astrbot_plugin_azurememory.core.page_api_modules.utils import PageApiUtils
+from astrbot_plugin_azurememory.core.managers.adapter_migrator import AdapterMigrator
 
 
 class _WritableConfig(dict):

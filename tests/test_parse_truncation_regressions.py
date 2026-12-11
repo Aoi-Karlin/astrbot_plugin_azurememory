@@ -8,7 +8,7 @@ and turned punctuation into key facts, while the quality gate still said
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.processors.memory_processor_parse import (
+from astrbot_plugin_azurememory.core.processors.memory_processor_parse import (
     MemoryParseError,
     extract_by_regex,
     parse_llm_response,

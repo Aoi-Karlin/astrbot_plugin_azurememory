@@ -9,26 +9,26 @@ from unittest.mock import AsyncMock
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.managers.graph_memory_manager import (
+from astrbot_plugin_azurememory.core.managers.graph_memory_manager import (
     GraphMemoryManager,
 )
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.models.graph_models import (
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.models.graph_models import (
     GraphEdge,
     GraphEntry,
     GraphNode,
 )
-from astrbot_plugin_livingmemory.core.processors.graph_extractor import GraphExtractor
-from astrbot_plugin_livingmemory.core.processors.text_processor import TextProcessor
-from astrbot_plugin_livingmemory.core.retrieval.graph_keyword_retriever import (
+from astrbot_plugin_azurememory.core.processors.graph_extractor import GraphExtractor
+from astrbot_plugin_azurememory.core.processors.text_processor import TextProcessor
+from astrbot_plugin_azurememory.core.retrieval.graph_keyword_retriever import (
     GraphKeywordRetriever,
 )
-from astrbot_plugin_livingmemory.core.retrieval.graph_retriever import GraphRetriever
-from astrbot_plugin_livingmemory.core.retrieval.graph_vector_retriever import (
+from astrbot_plugin_azurememory.core.retrieval.graph_retriever import GraphRetriever
+from astrbot_plugin_azurememory.core.retrieval.graph_vector_retriever import (
     GraphVectorRetriever,
 )
-from astrbot_plugin_livingmemory.core.retrieval.rrf_fusion import RRFFusion
-from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+from astrbot_plugin_azurememory.core.retrieval.rrf_fusion import RRFFusion
+from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
 
 @dataclass

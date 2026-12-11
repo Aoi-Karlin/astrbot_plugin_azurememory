@@ -2,7 +2,7 @@
 Tests for core data models.
 """
 
-from astrbot_plugin_livingmemory.core.models.conversation_models import (
+from astrbot_plugin_azurememory.core.models.conversation_models import (
     MemoryEvent,
     Message,
     Session,

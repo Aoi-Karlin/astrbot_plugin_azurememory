@@ -6,12 +6,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.managers.conversation_manager import ConversationManager
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.page_api_modules.memory_handler import MemoryHandler
-from astrbot_plugin_livingmemory.core.page_api_modules.utils import PageApiUtils
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.core.managers.conversation_manager import ConversationManager
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.page_api_modules.memory_handler import MemoryHandler
+from astrbot_plugin_azurememory.core.page_api_modules.utils import PageApiUtils
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
 from astrbot.core.db.vec_db.faiss_impl.vec_db import FaissVecDB
 
 from tests.integration.test_real_db_end_to_end import _DeterministicEmbeddingProvider

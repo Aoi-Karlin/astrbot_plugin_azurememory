@@ -7,9 +7,9 @@ import time
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.storage.db_migration import DBMigration
-from astrbot_plugin_livingmemory.storage.external_api_store import (
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.storage.db_migration import DBMigration
+from astrbot_plugin_azurememory.storage.external_api_store import (
     API_KEY_PREFIX,
     ExternalApiStore,
     ExternalApiStoreError,

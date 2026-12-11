@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
-from astrbot_plugin_livingmemory.core.page_api import PAGE_API_PREFIX, PluginPageApi
+from astrbot_plugin_azurememory.core.page_api import PAGE_API_PREFIX, PluginPageApi
 
 from .external_api_support import FakeMemoryEngine, make_config
 
@@ -84,7 +84,7 @@ async def test_external_key_routes_work_through_registration(tmp_path):
     request.args.get.side_effect = lambda key, default=None: default
     request.get_json = MagicMock(return_value={})
     with patch(
-        "astrbot_plugin_livingmemory.core.page_api_modules.external_handler.request",
+        "astrbot_plugin_azurememory.core.page_api_modules.external_handler.request",
         request,
     ):
         keys = await api.external_list_keys()

@@ -1,5 +1,5 @@
 /*! lucide icon subset (ISC license, see LUCIDE_LICENSE).
- * Generated for LivingMemory: only the icons the dashboard uses, instead
+ * Generated for Azure Memory: only the icons the dashboard uses, instead
  * of the full 400+ KB icon library. Regenerate when adding new data-lucide names.
  */
 (function (global) {

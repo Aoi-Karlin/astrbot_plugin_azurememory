@@ -1,5 +1,5 @@
 """
-main.py - LivingMemory 插件主文件
+main.py - Azure Memory 插件主文件
 负责插件注册、初始化和生命周期管理
 """
 
@@ -43,7 +43,7 @@ from .core.tools import (
     UpdateUserProfileTool,
 )
 
-_MIN_ASTRBOT_VERSION = "4.24.2"
+_MIN_ASTRBOT_VERSION = "4.30.4"
 _ASTRBOT_DISTRIBUTION_NAMES = ("AstrBot", "astrbot")
 
 
@@ -96,7 +96,7 @@ def _detect_astrbot_version() -> str | None:
 _CURRENT_ASTRBOT_VERSION = _detect_astrbot_version()
 
 if _CURRENT_ASTRBOT_VERSION is None:
-    logger.debug("未能检测到 AstrBot 版本，跳过 LivingMemory 版本兼容提示")
+    logger.debug("未能检测到 AstrBot 版本，跳过 Azure Memory 版本兼容提示")
 elif _version_lt(_CURRENT_ASTRBOT_VERSION, _MIN_ASTRBOT_VERSION):
     logger.warning(
         f"AstrBot 版本 {_CURRENT_ASTRBOT_VERSION} 低于推荐版本 {_MIN_ASTRBOT_VERSION}。"
@@ -106,15 +106,15 @@ elif _version_lt(_CURRENT_ASTRBOT_VERSION, _MIN_ASTRBOT_VERSION):
 
 # 插件元数据由 metadata.yaml 提供。AstrBot 3.5.19+ 会自动识别继承 Star 的插件类，
 # 已废弃的 @register 装饰器不再使用，避免宿主未来移除它时插件无法加载。
-class LivingMemoryPlugin(Star):
-    """LivingMemory 插件主类"""
+class AzureMemoryPlugin(Star):
+    """Azure Memory 插件主类"""
 
     def __init__(self, context: Context, config: dict[str, Any]):
         super().__init__(context)
         self.context = context
 
         # 获取插件数据目录
-        data_dir = str(StarTools.get_data_dir("astrbot_plugin_livingmemory"))
+        data_dir = str(StarTools.get_data_dir("astrbot_plugin_azurememory"))
 
         # 版本变更时自动备份数据（延迟到异步初始化阶段执行，避免 __init__ 中同步 I/O 阻塞）
         self._backup_manager = BackupManager(data_dir)
@@ -381,7 +381,7 @@ class LivingMemoryPlugin(Star):
                 context=self.context,
             ):
                 logger.debug(
-                    f"[{event.unified_msg_origin}] LivingMemory 已在当前会话禁用，"
+                    f"[{event.unified_msg_origin}] Azure Memory 已在当前会话禁用，"
                     "跳过被动群聊消息捕获"
                 )
                 return
@@ -719,7 +719,7 @@ class LivingMemoryPlugin(Star):
 
     async def terminate(self):
         """Cleanup logic when plugin stops"""
-        logger.info("LivingMemory 插件正在停止...")
+        logger.info("Azure Memory 插件正在停止...")
         self._terminating = True
         if get_active_plugin() is self:
             set_active_plugin(None)
@@ -767,4 +767,4 @@ class LivingMemoryPlugin(Star):
             await self.initializer.db.close()
             logger.info("FaissVecDB 已关闭")
 
-        logger.info("LivingMemory 插件已成功停止。")
+        logger.info("Azure Memory 插件已成功停止。")

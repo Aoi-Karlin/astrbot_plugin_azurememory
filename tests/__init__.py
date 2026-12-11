@@ -1,3 +1,3 @@
 """
-LivingMemory 插件测试套件
+Azure Memory 插件测试套件
 """

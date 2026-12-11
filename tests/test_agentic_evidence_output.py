@@ -8,10 +8,10 @@ import warnings
 import pytest
 import pytest_asyncio
 
-from astrbot_plugin_livingmemory.core.managers.agentic_recall_types import (
+from astrbot_plugin_azurememory.core.managers.agentic_recall_types import (
     AgenticRecallOutcome,
 )
-from astrbot_plugin_livingmemory.core.tools.agentic_recall_budget import (
+from astrbot_plugin_azurememory.core.tools.agentic_recall_budget import (
     get_or_create_budget,
 )
 from tests.test_agentic_engine_retrieval import _identities, _make_engine
@@ -367,7 +367,7 @@ async def test_source_cursor_requires_include_source_in_followup(engine):
 
 
 def test_status_messages_obey_whole_json_cap_with_escaped_text():
-    from astrbot_plugin_livingmemory.core.tools.agentic_recall_common import (
+    from astrbot_plugin_azurememory.core.tools.agentic_recall_common import (
         bounded_status,
     )
 

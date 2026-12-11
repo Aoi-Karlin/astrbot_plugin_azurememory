@@ -11,12 +11,12 @@ from pathlib import Path
 import faiss
 import numpy as np
 import pytest
-from astrbot_plugin_livingmemory.core import faiss_async_persist
-from astrbot_plugin_livingmemory.core.faiss_async_persist import (
+from astrbot_plugin_azurememory.core import faiss_async_persist
+from astrbot_plugin_azurememory.core.faiss_async_persist import (
     get_async_persister,
     install_async_persist,
 )
-from astrbot_plugin_livingmemory.core.utils import faiss_path_bridge
+from astrbot_plugin_azurememory.core.utils import faiss_path_bridge
 
 
 class _AsciiOnlyFaissIO:

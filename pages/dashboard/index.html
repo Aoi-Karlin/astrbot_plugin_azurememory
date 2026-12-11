@@ -4,8 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title data-i18n="page.title">LivingMemory</title>
+    <title data-i18n="page.title">Azure Memory</title>
     <link rel="stylesheet" href="./assets/styles.min.css" />
+    <link rel="stylesheet" href="./cognition.css" />
     <script src="./assets/base.min.js"></script>
     <script src="./vendor/lucide-subset.js"></script>
   </head>
@@ -13,9 +14,9 @@
     <div id="app">
       <!-- Sidebar -->
       <aside class="sidebar">
-        <div class="sidebar-brand" aria-label="LivingMemory">
+        <div class="sidebar-brand" aria-label="Azure Memory">
           <span class="brand-mark" aria-hidden="true"><i data-lucide="network"></i></span>
-          <span class="brand-name">LivingMemory</span>
+          <span class="brand-name">Azure Memory</span>
         </div>
         <button class="btn btn-secondary" id="sidebar-toggle" type="button" aria-expanded="false" aria-controls="sidebar-menu">
           <i data-lucide="x" aria-hidden="true"></i><span data-i18n="nav.menu">Menu</span>
@@ -29,6 +30,10 @@
             <button class="nav-item" data-page="memory" data-i18n-aria="nav.memory">
               <i data-lucide="database" aria-hidden="true"></i>
               <span data-i18n="nav.memory">Memories</span>
+            </button>
+            <button class="nav-item" data-page="cognition" data-i18n-aria="nav.cognition">
+              <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+              <span data-i18n="nav.cognition">Cognition</span>
             </button>
             <button class="nav-item" data-page="recall" data-i18n-aria="nav.recall">
               <i data-lucide="scan-search" aria-hidden="true"></i>
@@ -266,6 +271,37 @@
                   <button class="btn btn-sm btn-ghost" id="mem-next" disabled><span data-i18n="pagination.next">Next</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Page: Cognition (raw evidence + relation edges + beliefs) -->
+        <section class="page" id="page-cognition">
+          <header class="page-header">
+            <div class="page-heading">
+              <h1 class="page-title" data-i18n="cognition.title">Cognition · Memory Records</h1>
+            </div>
+            <button id="cog-refresh" class="btn btn-secondary btn-sm">
+              <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              <span data-i18n="common.refresh">Refresh</span>
+            </button>
+          </header>
+          <div class="page-body">
+            <div class="cog-overview" style="margin-bottom:14px">
+              <div class="cog-section-title" style="margin-bottom:8px">
+                <span data-i18n="cognition.overview">Relation overview</span>
+              </div>
+              <div id="cog-overview"></div>
+            </div>
+            <div class="cog-layout">
+              <div>
+                <div class="cog-section-title" style="margin-bottom:8px">
+                  <span data-i18n="cognition.listTitle">Raw records</span>
+                </div>
+                <input id="cog-search" class="input" type="text" data-i18n-placeholder="cognition.search" placeholder="Search memory text or ID" style="margin-bottom:10px" />
+                <div id="cog-list" class="cog-list"></div>
+              </div>
+              <div id="cog-detail" class="cog-panel"></div>
             </div>
           </div>
         </section>
@@ -571,6 +607,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="./assets/graph.min.js"></script>
+    <script src="./cognition.js" defer></script>
     <script type="module" src="./assets/app.min.js"></script>
   </body>
 </html>

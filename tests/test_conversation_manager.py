@@ -8,10 +8,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from astrbot_plugin_livingmemory.core.managers.conversation_manager import (
+from astrbot_plugin_azurememory.core.managers.conversation_manager import (
     ConversationManager,
 )
-from astrbot_plugin_livingmemory.storage.conversation_store import ConversationStore
+from astrbot_plugin_azurememory.storage.conversation_store import ConversationStore
 
 from astrbot.api.platform import MessageType
 
@@ -167,14 +167,14 @@ async def test_group_assistant_replaces_user_name_with_bot_name(tmp_path: Path):
     await store.initialize()
     manager = ConversationManager(store=store)
     event = _DummyEvent("test:group:g1", group=True)
-    event.bot_name = "LivingMemory Bot"
+    event.bot_name = "Azure Memory Bot"
 
     message = await manager.add_message_from_event(
         event, role="assistant", content="world"
     )
 
     assert message.sender_id == "bot-1"
-    assert message.sender_name == "LivingMemory Bot"
+    assert message.sender_name == "Azure Memory Bot"
     assert message.group_id == "test:group:g1"
     await store.close()
 

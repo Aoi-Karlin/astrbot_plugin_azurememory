@@ -42,7 +42,7 @@ def _error_payload(code: str, message: str) -> dict[str, Any]:
 class _ExternalApiRequestHandler(BaseHTTPRequestHandler):
     """Dispatch one HTTP request to the async service running on the plugin loop."""
 
-    server_version = "LivingMemoryExternalAPI/1.0"
+    server_version = "Azure MemoryExternalAPI/1.0"
     sys_version = ""
 
     def do_OPTIONS(self) -> None:  # noqa: N802 - stdlib handler naming

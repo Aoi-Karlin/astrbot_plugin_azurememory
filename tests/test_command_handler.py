@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.command_handler import CommandHandler
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.command_handler import CommandHandler
 
 
 @pytest.fixture
@@ -101,7 +101,7 @@ def handler(config_manager, memory_engine, conversation_manager, index_validator
 async def test_handle_status_returns_report(handler, mock_event):
     messages = [msg async for msg in handler.handle_status(mock_event)]
     assert len(messages) == 1
-    assert "LivingMemory" in messages[0]
+    assert "Azure Memory" in messages[0]
     assert "总记忆数" in messages[0]
 
 
@@ -166,7 +166,7 @@ async def test_handle_diag_compact_error_uses_error_handler(handler, mock_event)
 async def test_handle_status_appends_llm_usage_line(handler, mock_event, monkeypatch):
     """R3-d：状态报告追加一行进程内 LLM 用量。"""
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.command_handler.get_usage_snapshot",
+        "astrbot_plugin_azurememory.core.command_handler.get_usage_snapshot",
         lambda: {
             "calls": 3,
             "input_tokens": 1200,
@@ -206,7 +206,7 @@ async def test_handle_search_validates_inputs_and_calls_engine(handler, mock_eve
     assert "不能为空" in empty[0]
 
     with patch(
-        "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+        "astrbot_plugin_azurememory.core.utils.get_persona_id",
         new=AsyncMock(return_value=None),
     ):
         _ = [msg async for msg in handler.handle_search(mock_event, "hello", 200)]
@@ -271,7 +271,7 @@ async def test_handle_reset_and_help(handler, mock_event, conversation_manager):
     help_msg = [msg async for msg in handler.handle_help(mock_event)]
     assert "/lmem status" in help_msg[0]
     assert (
-        "https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory"
+        "https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_azurememory"
         in help_msg[0]
     )
 

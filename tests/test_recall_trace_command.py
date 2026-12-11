@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.command_handler import CommandHandler
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.command_handler import CommandHandler
 
 from tests.real_engine_support import HostContext, close_engine, make_engine
 

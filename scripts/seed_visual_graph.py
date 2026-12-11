@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import random
 import sys
 import time
@@ -63,13 +64,17 @@ async def seed_visual_graph(
         Inserted sizes, fixture namespace, session and memory ID range.
     """
     root = Path(__file__).resolve().parents[1]
-    sys.path[:0] = [str(root.parent), str(root.parents[2])]
-    from astrbot_plugin_livingmemory.core.models.graph_models import (
+    try:
+        astrbot_root = root.parents[2]
+    except IndexError:
+        astrbot_root = Path(os.environ.get("ASTRBOT_ROOT", root.parent))
+    sys.path[:0] = [str(root.parent), str(astrbot_root)]
+    from astrbot_plugin_azurememory.core.models.graph_models import (
         GraphEdge,
         GraphEntry,
         GraphNode,
     )
-    from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+    from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
     from astrbot.core.db.vec_db.faiss_impl.document_storage import DocumentStorage
 

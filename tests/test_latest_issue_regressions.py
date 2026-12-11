@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.models.memory_atom import MemoryAtom
-from astrbot_plugin_livingmemory.core.processors.graph_extractor import GraphExtractor
-from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
+from astrbot_plugin_azurememory.core.models.memory_atom import MemoryAtom
+from astrbot_plugin_azurememory.core.processors.graph_extractor import GraphExtractor
+from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,7 +102,7 @@ def test_graph_excludes_bot_participants(use_atoms: bool, has_user: bool) -> Non
 
 
 def test_participant_identity_keeps_alias_history_and_latest_display_name() -> None:
-    from astrbot_plugin_livingmemory.core.models.conversation_models import Message
+    from astrbot_plugin_azurememory.core.models.conversation_models import Message
 
     messages = [
         Message(1, "s1", "user", "你好", "10001", "旧昵称", platform="aiocqhttp"),

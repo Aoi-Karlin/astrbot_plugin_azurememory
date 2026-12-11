@@ -1,6 +1,6 @@
 {
-  "name": "astrbot-plugin-livingmemory-docs",
-  "version": "2.16.2",
+  "name": "astrbot-plugin-azurememory",
+  "version": "2.16.2-azure.1",
   "private": true,
   "type": "module",
   "scripts": {

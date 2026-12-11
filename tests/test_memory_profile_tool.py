@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 from astrbot.api.platform import MessageType
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.tools.memory_profile_tool import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.tools.memory_profile_tool import (
     UpdateUserProfileTool,
 )
 
@@ -76,7 +76,7 @@ async def test_tool_writes_profile_with_evidence(
             importance=0.8,
         )
         monkeypatch.setattr(
-            "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+            "astrbot_plugin_azurememory.core.utils.get_persona_id",
             AsyncMock(return_value=PERSONA),
         )
         tool = _tool(engine)
@@ -115,7 +115,7 @@ async def test_tool_without_evidence_returns_pending(
     engine = await _make_engine(tmp_path)
     try:
         monkeypatch.setattr(
-            "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+            "astrbot_plugin_azurememory.core.utils.get_persona_id",
             AsyncMock(return_value=PERSONA),
         )
         tool = _tool(engine)
@@ -169,7 +169,7 @@ async def test_tool_rejects_invalid_arguments(tmp_path: Path, monkeypatch):
     engine = await _make_engine(tmp_path)
     try:
         monkeypatch.setattr(
-            "astrbot_plugin_livingmemory.core.utils.get_persona_id",
+            "astrbot_plugin_azurememory.core.utils.get_persona_id",
             AsyncMock(return_value=PERSONA),
         )
         tool = _tool(engine)

@@ -8,18 +8,18 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
-from astrbot_plugin_livingmemory.core.models.memory_atom import (
+from astrbot_plugin_azurememory.core.models.memory_atom import (
     AtomStatus,
     AtomType,
     DecayType,
     MemoryAtom,
     compute_ttl,
 )
-from astrbot_plugin_livingmemory.core.processors.atom_classifier import (
+from astrbot_plugin_azurememory.core.processors.atom_classifier import (
     _classify_single,
     classify_atoms,
 )
-from astrbot_plugin_livingmemory.storage.atom_store import AtomStore
+from astrbot_plugin_azurememory.storage.atom_store import AtomStore
 
 # ---------- TTL computation ----------
 
@@ -404,7 +404,7 @@ async def test_atom_store_delete_by_parent(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_atom_retriever_search(tmp_path: Path) -> None:
-    from astrbot_plugin_livingmemory.core.retrieval.atom_retriever import AtomRetriever
+    from astrbot_plugin_azurememory.core.retrieval.atom_retriever import AtomRetriever
 
     db_path = str(tmp_path / "test_atoms_retriever.db")
     store = AtomStore(db_path)
@@ -443,7 +443,7 @@ async def test_atom_retriever_search(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_atom_retriever_session_filter(tmp_path: Path) -> None:
-    from astrbot_plugin_livingmemory.core.retrieval.atom_retriever import AtomRetriever
+    from astrbot_plugin_azurememory.core.retrieval.atom_retriever import AtomRetriever
 
     db_path = str(tmp_path / "test_atoms_filter.db")
     store = AtomStore(db_path)
@@ -595,7 +595,7 @@ async def test_atom_store_touch_updates_access_time(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_lifecycle_manager_run_maintenance(tmp_path: Path) -> None:
-    from astrbot_plugin_livingmemory.core.managers.atom_lifecycle_manager import (
+    from astrbot_plugin_azurememory.core.managers.atom_lifecycle_manager import (
         AtomLifecycleManager,
     )
 
@@ -613,8 +613,8 @@ async def test_lifecycle_manager_run_maintenance(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_lifecycle_manager_logs_and_backs_off_on_error(monkeypatch):
-    import astrbot_plugin_livingmemory.core.managers.atom_lifecycle_manager as lifecycle_module
-    from astrbot_plugin_livingmemory.core.managers.atom_lifecycle_manager import (
+    import astrbot_plugin_azurememory.core.managers.atom_lifecycle_manager as lifecycle_module
+    from astrbot_plugin_azurememory.core.managers.atom_lifecycle_manager import (
         AtomLifecycleManager,
     )
 
@@ -647,7 +647,7 @@ async def test_lifecycle_manager_logs_and_backs_off_on_error(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_atom_retriever_touch(tmp_path: Path) -> None:
-    from astrbot_plugin_livingmemory.core.retrieval.atom_retriever import AtomRetriever
+    from astrbot_plugin_azurememory.core.retrieval.atom_retriever import AtomRetriever
 
     db_path = str(tmp_path / "test_atoms_retriever_touch.db")
     store = AtomStore(db_path)
@@ -669,11 +669,11 @@ async def test_atom_retriever_touch(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_graph_store_keeps_edge_evidence_per_source(tmp_path: Path) -> None:
-    from astrbot_plugin_livingmemory.core.models.graph_models import (
+    from astrbot_plugin_azurememory.core.models.graph_models import (
         GraphEdge,
         GraphNode,
     )
-    from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+    from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
     db_path = str(tmp_path / "test_semantic_edge.db")
     store = GraphStore(db_path)
@@ -726,11 +726,11 @@ async def test_graph_store_keeps_edge_evidence_per_source(tmp_path: Path) -> Non
 async def test_graph_store_updates_edge_weight_within_one_source(
     tmp_path: Path,
 ) -> None:
-    from astrbot_plugin_livingmemory.core.models.graph_models import (
+    from astrbot_plugin_azurememory.core.models.graph_models import (
         GraphEdge,
         GraphNode,
     )
-    from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+    from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
     db_path = str(tmp_path / "test_semantic_edge_weight.db")
     store = GraphStore(db_path)
@@ -769,11 +769,11 @@ async def test_graph_store_updates_edge_weight_within_one_source(
 
 @pytest.mark.asyncio
 async def test_graph_store_first_edge_no_merge(tmp_path: Path) -> None:
-    from astrbot_plugin_livingmemory.core.models.graph_models import (
+    from astrbot_plugin_azurememory.core.models.graph_models import (
         GraphEdge,
         GraphNode,
     )
-    from astrbot_plugin_livingmemory.storage.graph_store import GraphStore
+    from astrbot_plugin_azurememory.storage.graph_store import GraphStore
 
     db_path = str(tmp_path / "test_edge_no_merge.db")
     store = GraphStore(db_path)
@@ -811,7 +811,7 @@ async def test_graph_store_first_edge_no_merge(tmp_path: Path) -> None:
 
 def test_graph_extractor_empty_atoms_falls_back_to_legacy() -> None:
     """Empty atoms list is falsy → extract() falls back to legacy path."""
-    from astrbot_plugin_livingmemory.core.processors.graph_extractor import (
+    from astrbot_plugin_azurememory.core.processors.graph_extractor import (
         GraphExtractor,
     )
 
@@ -828,8 +828,8 @@ def test_graph_extractor_empty_atoms_falls_back_to_legacy() -> None:
 
 
 def test_graph_extractor_atoms_with_entities() -> None:
-    from astrbot_plugin_livingmemory.core.models.memory_atom import AtomType, MemoryAtom
-    from astrbot_plugin_livingmemory.core.processors.graph_extractor import (
+    from astrbot_plugin_azurememory.core.models.memory_atom import AtomType, MemoryAtom
+    from astrbot_plugin_azurememory.core.processors.graph_extractor import (
         GraphExtractor,
     )
 
@@ -853,8 +853,8 @@ def test_graph_extractor_atoms_with_entities() -> None:
 
 
 def test_graph_extractor_atoms_no_entities_fallback() -> None:
-    from astrbot_plugin_livingmemory.core.models.memory_atom import AtomType, MemoryAtom
-    from astrbot_plugin_livingmemory.core.processors.graph_extractor import (
+    from astrbot_plugin_azurememory.core.models.memory_atom import AtomType, MemoryAtom
+    from astrbot_plugin_azurememory.core.processors.graph_extractor import (
         GraphExtractor,
     )
 
@@ -889,7 +889,7 @@ def test_graph_extractor_atoms_no_entities_fallback() -> None:
 
 def test_classify_atoms_from_metadata_default_config() -> None:
     """MemoryProcessor initializes atom config for direct construction."""
-    from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
+    from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
 
     processor = MemoryProcessor()
     atoms = processor.classify_atoms_from_metadata(metadata={"key_facts": []})
@@ -898,7 +898,7 @@ def test_classify_atoms_from_metadata_default_config() -> None:
 
 def test_classify_atoms_from_metadata_atom_disabled() -> None:
     """When atom_enabled is False, classify_atoms_from_metadata returns empty list."""
-    from astrbot_plugin_livingmemory.core.processors.memory_processor import (
+    from astrbot_plugin_azurememory.core.processors.memory_processor import (
         MemoryProcessor,
     )
 
@@ -910,7 +910,7 @@ def test_classify_atoms_from_metadata_atom_disabled() -> None:
 
 
 def test_classify_atoms_from_metadata_atom_enabled_returns_atoms() -> None:
-    from astrbot_plugin_livingmemory.core.processors.memory_processor import MemoryProcessor
+    from astrbot_plugin_azurememory.core.processors.memory_processor import MemoryProcessor
 
     processor = MemoryProcessor(config={"atom_enabled": True})
     atoms = processor.classify_atoms_from_metadata(
@@ -932,7 +932,7 @@ def test_classify_atoms_from_metadata_atom_enabled_returns_atoms() -> None:
 
 def test_classify_atoms_from_metadata_no_key_facts() -> None:
     """When key_facts is empty, classify_atoms_from_metadata returns empty list."""
-    from astrbot_plugin_livingmemory.core.processors.memory_processor import (
+    from astrbot_plugin_azurememory.core.processors.memory_processor import (
         MemoryProcessor,
     )
 
@@ -945,7 +945,7 @@ def test_classify_atoms_from_metadata_no_key_facts() -> None:
 
 def test_legacy_extract_path_unchanged() -> None:
     """When no atoms provided, extract() uses legacy path (backward compatible)."""
-    from astrbot_plugin_livingmemory.core.processors.graph_extractor import (
+    from astrbot_plugin_azurememory.core.processors.graph_extractor import (
         GraphExtractor,
     )
 
@@ -972,7 +972,7 @@ def test_legacy_extract_path_unchanged() -> None:
 
 
 def test_event_time_parsing_tomorrow() -> None:
-    from astrbot_plugin_livingmemory.core.processors.atom_classifier import (
+    from astrbot_plugin_azurememory.core.processors.atom_classifier import (
         _parse_event_time,
     )
 
@@ -983,7 +983,7 @@ def test_event_time_parsing_tomorrow() -> None:
 
 
 def test_event_time_parsing_bare_weekday_uses_next_occurrence(monkeypatch) -> None:
-    from astrbot_plugin_livingmemory.core.processors import atom_classifier
+    from astrbot_plugin_azurememory.core.processors import atom_classifier
 
     # 2024-06-05 is Wednesday; bare "周二" should point to the next Tuesday.
     now = 1717588800.0
@@ -996,7 +996,7 @@ def test_event_time_parsing_bare_weekday_uses_next_occurrence(monkeypatch) -> No
 
 
 def test_event_time_parsing_explicit_next_week(monkeypatch) -> None:
-    from astrbot_plugin_livingmemory.core.processors import atom_classifier
+    from astrbot_plugin_azurememory.core.processors import atom_classifier
 
     # 2024-06-05 is Wednesday; "下周二" is six days after this Wednesday.
     now = 1717588800.0
@@ -1009,7 +1009,7 @@ def test_event_time_parsing_explicit_next_week(monkeypatch) -> None:
 
 
 def test_event_time_parsing_month_day() -> None:
-    from astrbot_plugin_livingmemory.core.processors.atom_classifier import (
+    from astrbot_plugin_azurememory.core.processors.atom_classifier import (
         _parse_event_time,
     )
 
@@ -1018,7 +1018,7 @@ def test_event_time_parsing_month_day() -> None:
 
 
 def test_event_time_parsing_no_time() -> None:
-    from astrbot_plugin_livingmemory.core.processors.atom_classifier import (
+    from astrbot_plugin_azurememory.core.processors.atom_classifier import (
         _parse_event_time,
     )
 
@@ -1027,7 +1027,7 @@ def test_event_time_parsing_no_time() -> None:
 
 
 def test_event_time_parsing_pre_1970_date_returns_none(monkeypatch) -> None:
-    from astrbot_plugin_livingmemory.core.processors import atom_classifier
+    from astrbot_plugin_azurememory.core.processors import atom_classifier
 
     real_datetime = atom_classifier.datetime
 

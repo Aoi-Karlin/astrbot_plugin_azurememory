@@ -17,7 +17,7 @@
   "common.perPage100": "100 件/ページ",
   "common.enabled": "有効",
   "common.disabled": "無効",
-  "page.title": "LivingMemory コンソール",
+  "page.title": "Azure Memory コンソール",
   "header.lang": "言語",
   "language.toast": "言語：{0}",
   "header.theme": "外観とテーマ",

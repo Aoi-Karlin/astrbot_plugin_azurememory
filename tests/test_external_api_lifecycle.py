@@ -33,7 +33,7 @@ async def test_listener_starts_serves_and_stops_on_terminate(
     }
     # Use ephemeral port 0 so parallel test runs never collide on 7801.
     original_init = __import__(
-        "astrbot_plugin_livingmemory.core.base.config_manager",
+        "astrbot_plugin_azurememory.core.base.config_manager",
         fromlist=["ConfigManager"],
     ).ConfigManager.get
 
@@ -43,7 +43,7 @@ async def test_listener_starts_serves_and_stops_on_terminate(
         return original_init(self, key, default)
 
     monkeypatch.setattr(
-        "astrbot_plugin_livingmemory.core.base.config_manager.ConfigManager.get",
+        "astrbot_plugin_azurememory.core.base.config_manager.ConfigManager.get",
         _ephemeral_port,
     )
 
@@ -64,7 +64,7 @@ async def test_listener_starts_serves_and_stops_on_terminate(
     response = await asyncio.wait_for(reader.read(4096), timeout=3.0)
     writer.close()
     await writer.wait_closed()
-    assert b"LivingMemoryExternalAPI" in response
+    assert b"Azure MemoryExternalAPI" in response
 
     await plugin.terminate()
     assert plugin._external_api_server is None

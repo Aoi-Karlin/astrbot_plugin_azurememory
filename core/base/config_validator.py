@@ -231,6 +231,44 @@ class ProfileSettingsConfig(BaseModel):
     max_pending: int = Field(default=50, ge=1, le=500)
 
 
+class AstatorRouteConfig(BaseModel):
+    """Astator historical relationship channel."""
+
+    enabled: bool = True
+    use_service: bool = True
+    db_path: str = ""
+    scope_key: str = "g"
+    max_items: int = Field(default=3, ge=1, le=10)
+    max_age_days: int = Field(default=180, ge=1, le=3650)
+    cache_ttl_seconds: int = Field(default=60, ge=0, le=3600)
+    document_route_weight: float = Field(default=0.55, ge=0.0, le=1.0)
+    graph_route_weight: float = Field(default=0.30, ge=0.0, le=1.0)
+    astator_route_weight: float = Field(default=0.15, ge=0.0, le=1.0)
+
+
+class RecallGuardConfig(BaseModel):
+    """Conditional recall review gate."""
+
+    enabled: bool = True
+    provider_id: str = ""
+    low_score: float = Field(default=0.3, ge=0.0, le=1.0)
+    high_score: float = Field(default=0.6, ge=0.0, le=1.0)
+    sensitive_terms: list[str] = Field(default_factory=lambda: ["你记得吗", "上次", "之前", "我们", "记得", "说过", "答应", "关系", "称呼"])
+    max_calls_per_request: int = Field(default=1, ge=1, le=3)
+    timeout_seconds: int = Field(default=8, ge=2, le=60)
+    cache_ttl_seconds: int = Field(default=60, ge=0, le=3600)
+
+
+class MemoryRelationsConfig(BaseModel):
+    """Typed memory relation classification and lifecycle."""
+
+    enabled: bool = False
+    max_candidates: int = Field(default=8, ge=1, le=8)
+    auto_supersede_confidence: float = Field(default=0.8, ge=0.0, le=1.0)
+    belief_alpha: float = Field(default=0.2, ge=0.01, le=0.9)
+    belief_beta: float = Field(default=0.2, ge=0.01, le=0.9)
+
+
 class MemoryDedupConfig(BaseModel):
     """写入时近重复检测与合并配置。"""
 
@@ -269,7 +307,7 @@ class ExternalApiConfig(BaseModel):
     trust_proxy_headers: bool = False
 
 
-class LivingMemoryConfig(BaseModel):
+class AzureMemoryConfig(BaseModel):
     """完整插件配置"""
 
     session_manager: SessionManagerConfig = Field(default_factory=SessionManagerConfig)
@@ -299,6 +337,11 @@ class LivingMemoryConfig(BaseModel):
         default_factory=MemoryConsolidationConfig
     )
     memory_dedup: MemoryDedupConfig = Field(default_factory=MemoryDedupConfig)
+    memory_relations: MemoryRelationsConfig = Field(
+        default_factory=MemoryRelationsConfig
+    )
+    astator_route: AstatorRouteConfig = Field(default_factory=AstatorRouteConfig)
+    recall_guard: RecallGuardConfig = Field(default_factory=RecallGuardConfig)
     profile_settings: ProfileSettingsConfig = Field(
         default_factory=ProfileSettingsConfig
     )
@@ -308,7 +351,7 @@ class LivingMemoryConfig(BaseModel):
     model_config = {"extra": "allow"}  # 允许额外字段，向前兼容
 
 
-def validate_config(raw_config: dict[str, Any]) -> LivingMemoryConfig:
+def validate_config(raw_config: dict[str, Any]) -> AzureMemoryConfig:
     """按 Pydantic 模型校验配置。
 
     Args:
@@ -320,7 +363,7 @@ def validate_config(raw_config: dict[str, Any]) -> LivingMemoryConfig:
     Raises:
         pydantic.ValidationError: 类型不符、越界或枚举值非法。
     """
-    return LivingMemoryConfig(**raw_config)
+    return AzureMemoryConfig(**raw_config)
 
 
 def get_default_config() -> dict[str, Any]:
@@ -329,4 +372,4 @@ def get_default_config() -> dict[str, Any]:
     Returns:
         所有配置项的默认值。
     """
-    return LivingMemoryConfig().model_dump()
+    return AzureMemoryConfig().model_dump()

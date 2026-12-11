@@ -6,8 +6,8 @@ import sqlite3
 import aiosqlite
 import pytest
 
-from astrbot_plugin_livingmemory.core.managers.adapter_migrator import AdapterMigrator
-from astrbot_plugin_livingmemory.core.memory_scope import infer_adapter_id
+from astrbot_plugin_azurememory.core.managers.adapter_migrator import AdapterMigrator
+from astrbot_plugin_azurememory.core.memory_scope import infer_adapter_id
 
 
 def test_adapter_inference_uses_provenance_and_keeps_ambiguous_sources():

@@ -1,5 +1,5 @@
 /**
- * User Profile Page - browse and edit LivingMemory user profiles.
+ * User Profile Page - browse and edit Azure Memory user profiles.
  *
  * 页面数据来自 Page API（宿主插件 API 是静态路由，path 参数走 query/body）：
  *   GET    profiles?scope&persona_id            列表；两者都给时返回单条 data.profile

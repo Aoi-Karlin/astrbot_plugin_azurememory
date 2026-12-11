@@ -17,7 +17,7 @@
   "common.perPage100": "100 per page",
   "common.enabled": "Enabled",
   "common.disabled": "Disabled",
-  "page.title": "LivingMemory Console",
+  "page.title": "Azure Memory Console",
   "header.lang": "Language",
   "language.toast": "Language: {0}",
   "header.theme": "Appearance",

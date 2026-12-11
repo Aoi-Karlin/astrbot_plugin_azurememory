@@ -2,7 +2,7 @@
 Tests for chatroom parser.
 """
 
-from astrbot_plugin_livingmemory.core.processors.chatroom_parser import (
+from astrbot_plugin_azurememory.core.processors.chatroom_parser import (
     ChatroomContextParser,
 )
 

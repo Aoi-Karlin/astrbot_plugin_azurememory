@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock
 import pytest
 import pytest_asyncio
 
-from astrbot_plugin_livingmemory.core.managers.memory_engine import MemoryEngine
-from astrbot_plugin_livingmemory.core.models.memory_atom import MemoryAtom
-from astrbot_plugin_livingmemory.core.processors.memory_processor import (
+from astrbot_plugin_azurememory.core.managers.memory_engine import MemoryEngine
+from astrbot_plugin_azurememory.core.models.memory_atom import MemoryAtom
+from astrbot_plugin_azurememory.core.processors.memory_processor import (
     MemoryProcessor,
 )
-from astrbot_plugin_livingmemory.core.retrieval.hybrid_retriever import HybridResult
+from astrbot_plugin_azurememory.core.retrieval.hybrid_retriever import HybridResult
 from tests.test_agentic_engine_retrieval import (
     _SharedDbFaiss,
     _identities,
@@ -135,7 +135,7 @@ async def test_storage_read_error_is_not_not_found(engine):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("boundary", ["session_id", "persona_id"])
 async def test_stale_graph_candidate_cannot_cross_parent_memory_scope(engine, boundary):
-    from astrbot_plugin_livingmemory.core.retrieval.graph_retriever import GraphResult
+    from astrbot_plugin_azurememory.core.retrieval.graph_retriever import GraphResult
 
     allowed = {"session_id": SCOPE, "persona_id": "allowed"}
     actual = {**allowed, boundary: "other"}

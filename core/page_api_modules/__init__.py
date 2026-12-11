@@ -3,6 +3,7 @@ Page API 模块化子模块
 """
 
 from .backup_handler import BackupHandler
+from .cognition_handler import CognitionHandler
 from .consolidation_handler import ConsolidationHandler
 from .diagnostics_handler import DiagnosticsHandler
 from .external_handler import ExternalHandler
@@ -29,5 +30,6 @@ __all__ = [
     "DiagnosticsHandler",
     "TraceHandler",
     "ExternalHandler",
+    "CognitionHandler",
     "PageApiUtils",
 ]

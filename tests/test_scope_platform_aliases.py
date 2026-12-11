@@ -12,8 +12,8 @@ from types import SimpleNamespace
 
 import pytest
 from astrbot.api.platform import MessageType
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.memory_scope import (
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.memory_scope import (
     GLOBAL_MEMORY_SCOPE,
     is_event_memory_allowed,
     parse_scope_platform_aliases,

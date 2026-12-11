@@ -8,8 +8,8 @@ import faiss
 import numpy as np
 import pytest
 
-from astrbot_plugin_livingmemory.core.utils import faiss_path_bridge
-from astrbot_plugin_livingmemory.core.utils.faiss_path_bridge import (
+from astrbot_plugin_azurememory.core.utils import faiss_path_bridge
+from astrbot_plugin_azurememory.core.utils.faiss_path_bridge import (
     bridge_installed,
     needs_bridge,
     read_index_safe,

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from astrbot_plugin_livingmemory.core.page_api import PAGE_API_PREFIX, PluginPageApi
+from astrbot_plugin_azurememory.core.page_api import PAGE_API_PREFIX, PluginPageApi
 
 from .external_api_support import FakeMemoryEngine, make_config
 
@@ -66,8 +66,8 @@ def _request(
 
 @contextmanager
 def _patch_request(request: MagicMock):
-    import astrbot_plugin_livingmemory.core.page_api as page_api_module
-    import astrbot_plugin_livingmemory.core.page_api_modules.external_handler as handler_module
+    import astrbot_plugin_azurememory.core.page_api as page_api_module
+    import astrbot_plugin_azurememory.core.page_api_modules.external_handler as handler_module
 
     modules = (page_api_module, handler_module)
     saved = [(module, vars(module).get("request")) for module in modules]

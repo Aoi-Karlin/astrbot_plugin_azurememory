@@ -30,7 +30,7 @@ def test_all_hardcoded_versions_match_metadata() -> None:
     assert lock["version"] == expected, "package-lock.json 顶层版本未同步"
     assert lock["packages"][""]["version"] == expected, "package-lock.json 包版本未同步"
 
-    from astrbot_plugin_livingmemory.core.managers.backup_manager import PLUGIN_VERSION
+    from astrbot_plugin_azurememory.core.managers.backup_manager import PLUGIN_VERSION
 
     assert PLUGIN_VERSION == expected, "backup_manager.PLUGIN_VERSION 未同步"
 
@@ -39,7 +39,7 @@ def test_bump_version_script_updates_every_hardcoded_file(tmp_path: Path) -> Non
     """scripts/bump_version.py 必须一次改全所有硬编码版本号。"""
     (tmp_path / "core" / "managers").mkdir(parents=True)
     (tmp_path / "metadata.yaml").write_text(
-        "name: astrbot_plugin_livingmemory\nversion: 1.2.3\n", encoding="utf-8"
+        "name: astrbot_plugin_azurememory\nversion: 1.2.3\n", encoding="utf-8"
     )
     (tmp_path / "package.json").write_text(
         json.dumps({"name": "x", "version": "1.2.3"}), encoding="utf-8"
@@ -82,6 +82,6 @@ def test_metadata_declares_supported_astrbot_range() -> None:
     match = re.search(r'^astrbot_version:\s*"([^"]+)"\s*$', metadata, re.M)
     assert match, "metadata.yaml 缺少 astrbot_version 声明"
 
-    from astrbot_plugin_livingmemory.main import _MIN_ASTRBOT_VERSION
+    from astrbot_plugin_azurememory.main import _MIN_ASTRBOT_VERSION
 
     assert match.group(1) == f">={_MIN_ASTRBOT_VERSION},<5"

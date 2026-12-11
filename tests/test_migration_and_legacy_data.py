@@ -12,11 +12,11 @@ from unittest.mock import AsyncMock
 
 import aiosqlite
 import pytest
-from astrbot_plugin_livingmemory.core.base.config_manager import ConfigManager
-from astrbot_plugin_livingmemory.core.base.exceptions import InitializationError
-from astrbot_plugin_livingmemory.core.plugin_initializer import PluginInitializer
-from astrbot_plugin_livingmemory.core.utils import format_memories_for_injection
-from astrbot_plugin_livingmemory.storage.db_migration import DBMigration
+from astrbot_plugin_azurememory.core.base.config_manager import ConfigManager
+from astrbot_plugin_azurememory.core.base.exceptions import InitializationError
+from astrbot_plugin_azurememory.core.plugin_initializer import PluginInitializer
+from astrbot_plugin_azurememory.core.utils import format_memories_for_injection
+from astrbot_plugin_azurememory.storage.db_migration import DBMigration
 
 # ---------------------------------------------------------------------------
 # 真实记忆内容样本（私聊 / 群聊，长文本）
@@ -598,7 +598,7 @@ async def test_migrate_v5_to_v6_keeps_non_exact_documents_fts(tmp_path):
         """)
         await db.execute(
             "INSERT INTO documents_fts(doc_id, search_text) VALUES (?, ?)",
-            (20, "非旧 LivingMemory 精确结构索引"),
+            (20, "非旧 Azure Memory 精确结构索引"),
         )
         await db.commit()
 

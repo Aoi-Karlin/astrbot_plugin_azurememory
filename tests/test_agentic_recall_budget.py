@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from astrbot_plugin_livingmemory.core.tools.agentic_recall_budget import (
+from astrbot_plugin_azurememory.core.tools.agentic_recall_budget import (
     RecallBudget,
     charge_elapsed,
     get_or_create_budget,

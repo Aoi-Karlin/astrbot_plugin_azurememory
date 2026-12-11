@@ -73,6 +73,7 @@ class MemoryRecallService(EngineService):
         persona_id: str | None = None,
         *,
         extra_scopes: list[str] | None = None,
+        user_id: str | None = None,
         track_access: bool = False,
     ) -> list[HybridResult]:
         """
@@ -84,6 +85,7 @@ class MemoryRecallService(EngineService):
             session_id: 会话ID过滤(可选,应传入unified_msg_origin完整格式)
             persona_id: 人格ID过滤(可选)
             extra_scopes: 与主作用域并联检索的附加作用域（如频道公共记忆）。
+            user_id: 当前发送者 id；用于 Astator 第三路与缓存隔离。
             track_access: 是否把本次检索记为“使用”并更新访问统计。
                 检索本身不等于强化；默认 False，只有确认模型实际使用了
                 结果时才由调用方显式传 True（或走显式深读入口）。
@@ -119,7 +121,8 @@ class MemoryRecallService(EngineService):
                 recorder,
                 trace,
                 rejected,
-                track_access,
+                user_id,
+                track_access=track_access,
             )
         except asyncio.CancelledError:
             if trace is not None and recorder is not None:
@@ -170,11 +173,14 @@ class MemoryRecallService(EngineService):
         recorder,
         trace,
         rejected: dict[str, int] | None,
+        user_id: str | None = None,
         track_access: bool = False,
     ) -> list[HybridResult]:
         """召回主流程；trace 为 None 时只多一次布尔判断。"""
         trace_active = trace is not None and recorder is not None
-        cache_key = self._search_cache_key(query, k, scope_filter, persona_id)
+        cache_key = self._search_cache_key(
+            query, k, scope_filter, persona_id, user_id
+        )
         cached_results = self._get_cached_search_results(cache_key)
         if cached_results is not None:
             if trace_active:
@@ -229,6 +235,7 @@ class MemoryRecallService(EngineService):
                 scope_filter,
                 persona_id,
                 diagnostics=diagnostics,
+                user_id=user_id,
             )
             if trace_active:
                 self._record_route_diagnostics(recorder, trace, diagnostics)
@@ -479,6 +486,7 @@ class MemoryRecallService(EngineService):
         k: int,
         scope_filter: str | list[str] | None,
         persona_id: str | None,
+        user_id: str | None = None,
     ) -> tuple[Any, ...]:
         scopes = tuple(normalize_memory_scopes(scope_filter) or ())
         return (
@@ -488,6 +496,7 @@ class MemoryRecallService(EngineService):
             int(k),
             scopes,
             persona_id or "",
+            user_id or "",
             bool(self.dual_route_retriever is not None),
             round(float(self.config.get("document_route_weight", 0.65)), 4),
             round(float(self.config.get("graph_route_weight", 0.35)), 4),

@@ -46,7 +46,7 @@ class ExternalHandler:
 
         Args:
             utils: Shared page API response helpers.
-            plugin: Running ``LivingMemoryPlugin`` instance.
+            plugin: Running ``AzureMemoryPlugin`` instance.
         """
         self.utils = utils
         self.plugin = plugin
