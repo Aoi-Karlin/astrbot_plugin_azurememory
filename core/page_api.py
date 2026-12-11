@@ -15,6 +15,7 @@ from typing import Any
 from quart import request
 
 from .memory_scope import adapter_access
+from .retrieval.astator_service import AstatorServiceClient
 from .page_api_modules import (
     BackupHandler,
     CognitionHandler,
@@ -113,6 +114,12 @@ class PluginPageApi:
             "list_memories_by_relation",
             ["GET"],
             "Azure Memory Page memories filtered by relation type",
+        ),
+        (
+            "cognition/services",
+            "get_service_status",
+            ["GET"],
+            "Azure Memory Page plugin service status and optional Astator state probe",
         ),
         (
             "memories/update",
@@ -426,6 +433,24 @@ class PluginPageApi:
         return await self.cognition_handler.get_memory_cognition(
             ready["memory_engine"]
         )
+
+    async def get_service_status(self):
+        """报告插件服务可用性，并可按用户探测 Astator 关系状态。"""
+        registry = getattr(getattr(self.plugin, "context", None), "service", None)
+        data: dict[str, Any] = {"available": registry is not None}
+        if registry is not None:
+            data["astator_registered"] = bool(
+                registry.probe("abyss/astrbot_plugin_astator", "relationship-state")
+            )
+            user_id = str(request.args.get("user_id") or "").strip()
+            if user_id:
+                scope_key = str(request.args.get("scope_key") or "g").strip()
+                client = AstatorServiceClient(self.plugin.context)
+                data["state"] = await client.get_state(user_id, scope_key)
+                data["history"] = await client.get_history(
+                    user_id, scope_key, 3, 180
+                )
+        return self.utils.ok(data)
 
     async def list_memories_by_relation(self):
         """按关系类型筛选参与该关系的记忆。"""

@@ -7,6 +7,15 @@
 
 ## [Unreleased]
 
+## [2.16.2-azure.1] - 2026-12-11
+
+### 变更
+
+- 同步上游 LivingMemory 2.16.2：SQLite 索引自修复、FAISS 并发修复、Dashboard 按需语言包、MemoryEngine 组合式重构与 async initialize 生命周期。
+- 保留 Azure 系能力：关系分类生命周期（`memory_relations`）、认知信念层（`memory_beliefs`）、Astator 第三路通道、条件召回评审与「认知层」WebUI。
+- 新增 AstrBot 4.30.4 插件服务交互：`astator_route.use_service` 默认开启，通过 `ctx.service` 读取 Astator 提供的 `relationship-state` 服务；服务不可用时自动回退只读 SQLite。
+
+
 ## [2.16.2] - 2026-12-08
 
 2.16.2 为稳定性与可靠性维护版本，修复 Windows FAISS 并发检索 OpenMP 线程膨胀、SQLite 跨版本升级导致浮点表达式索引失配、旧图谱共享边级联误删、总结 JSON 反斜杠修复丢失与仅开备份时调度器未启动等问题，新增 `migration_settings.sqlite_journal_mode` 逃生阀与限频 SQLite 文件诊断日志，并将插件激活接入 AstrBot 官方 `async def initialize()` 生命周期钩子。[#525](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/525) [#526](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/526) [#533](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/533) [#535](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/535) [#536](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/536) [#537](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/537) [#539](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/pull/539)

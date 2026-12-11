@@ -17,6 +17,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-52675c?style=flat-square" alt="AGPL-3.0"></a>
 </p>
 
+## Azure Memory Fork
+
+基于 LivingMemory 2.16.2 的 Azure 系 fork，要求 AstrBot 4.30.4+。除上游的记忆生命周期与 2D/3D 图谱外，新增关系分类生命周期、认知信念层，以及通过 AstrBot 插件服务读取 Astator 关系的第三路召回（服务不可用时回退只读 SQLite）。
+
 ## 让对话留下有用的记忆
 
 Azure Memory 为 AstrBot 保存长期偏好、人物关系、项目进展和历史约定。它从对话中整理记忆，在需要时结合关键词、语义和图谱召回，并通过归档、衰减和访问强化管理记忆生命周期。
